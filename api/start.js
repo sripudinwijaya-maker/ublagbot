@@ -29,7 +29,6 @@ export default async function handler(req, res) {
       ok: true,
       provider,
       jobId,
-      liveUrl: started.liveUrl || started.live_url || null,
       status: started.status || "queued",
       startedAt: new Date().toISOString()
     });

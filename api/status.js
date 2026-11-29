@@ -12,16 +12,15 @@ export default async function handler(req, res) {
       return send(res, 400, { error: "Job ID tidak valid." });
     }
     if (provider === "browsa" && !/^[0-9a-f-]{36}$/i.test(jobId)) {
-      return send(res, 400, { error: "Job ID Browsa tidak valid." });
+      return send(res, 400, { error: "Job ID Server A tidak valid." });
     }
     const path = provider === "hyperbrowser"
       ? `/api/task/cua/${encodeURIComponent(jobId)}`
       : `/v1/jobs/${encodeURIComponent(jobId)}`;
     const job = await providerRequest(provider, apiKey, path);
     const status = String(job.status || "unknown").toLowerCase();
-    const liveUrl = job.liveUrl || job.live_url || null;
     if (!TERMINAL.has(status)) {
-      return send(res, 200, { ok: true, terminal: false, status, liveUrl });
+      return send(res, 200, { ok: true, terminal: false, status });
     }
     const output = provider === "hyperbrowser"
       ? (job.data?.finalResult ?? job.finalResult ?? null)
@@ -35,7 +34,6 @@ export default async function handler(req, res) {
       error: typeof error === "string" ? error : JSON.stringify(error),
       rawStatus: status,
       steps: job.data?.steps?.length ?? job.step_count ?? job.result?.steps_taken ?? null,
-      liveUrl,
       finishedAt: job.completedAt || job.completed_at || new Date().toISOString()
     });
   } catch (error) {

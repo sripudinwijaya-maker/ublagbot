@@ -32,7 +32,7 @@ export function validateTask(body, provider = "browsa") {
   if (!body || typeof body.task !== "string" || !body.task.trim() || body.task.length > 12000) {
     throw new Error("Prompt wajib diisi (maksimal 12.000 karakter).");
   }
-  const maxSteps = Number(body.maxSteps ?? 20);
+  const maxSteps = provider === "hyperbrowser" ? 50 : Number(body.maxSteps ?? 20);
   if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 100) {
     throw new Error("Max steps harus antara 1–100.");
   }
