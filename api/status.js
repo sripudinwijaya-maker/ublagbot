@@ -1,33 +1,42 @@
-import { browsaRequest, errorResponse, send, validateApiKey } from "./_shared.js";
+import { errorResponse, providerRequest, send, validateApiKey, validateProvider } from "./_shared.js";
 
-const TERMINAL = new Set(["completed", "failed"]);
+const TERMINAL = new Set(["completed", "failed", "stopped", "cancelled", "canceled"]);
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
   try {
-    const apiKey = validateApiKey(req.body?.apiKey);
+    const provider = validateProvider(req.body?.provider);
+    const apiKey = validateApiKey(req.body?.apiKey, provider);
     const { jobId } = req.body || {};
-    if (typeof jobId !== "string" || !/^[0-9a-f-]{36}$/i.test(jobId)) {
+    if (typeof jobId !== "string" || !jobId.trim() || jobId.length > 300 || /[/?#]/.test(jobId)) {
+      return send(res, 400, { error: "Job ID tidak valid." });
+    }
+    if (provider === "browsa" && !/^[0-9a-f-]{36}$/i.test(jobId)) {
       return send(res, 400, { error: "Job ID Browsa tidak valid." });
     }
-    const job = await browsaRequest(apiKey, `/v1/jobs/${encodeURIComponent(jobId)}`);
+    const path = provider === "hyperbrowser"
+      ? `/api/task/browser-use/${encodeURIComponent(jobId)}`
+      : `/v1/jobs/${encodeURIComponent(jobId)}`;
+    const job = await providerRequest(provider, apiKey, path);
     const status = String(job.status || "unknown").toLowerCase();
-    const liveUrl = job.live_url || job.liveUrl || null;
+    const liveUrl = job.liveUrl || job.live_url || null;
     if (!TERMINAL.has(status)) {
       return send(res, 200, { ok: true, terminal: false, status, liveUrl });
     }
-    const output = job.result?.final_result ?? job.result?.structured_output ?? job.result?.answer ?? null;
-    const error = status === "failed" ? (job.error_message || job.error || job.error_code || "Job gagal di Browsa.") : null;
+    const output = provider === "hyperbrowser"
+      ? (job.data?.finalResult ?? job.finalResult ?? null)
+      : (job.result?.final_result ?? job.result?.structured_output ?? job.result?.answer ?? null);
+    const error = status === "completed" ? null : (job.error?.message || job.error || job.error_message || job.error_code || `Job ${status} di ${provider}.`);
     return send(res, 200, {
       ok: true,
       terminal: true,
       status: status === "completed" ? "success" : "failed",
       output: typeof output === "string" ? output : output == null ? "" : JSON.stringify(output, null, 2),
-      error,
+      error: typeof error === "string" ? error : JSON.stringify(error),
       rawStatus: status,
-      steps: job.step_count ?? job.result?.steps_taken ?? null,
+      steps: job.data?.steps?.length ?? job.step_count ?? job.result?.steps_taken ?? null,
       liveUrl,
-      finishedAt: job.completed_at || new Date().toISOString()
+      finishedAt: job.completedAt || job.completed_at || new Date().toISOString()
     });
   } catch (error) {
     return errorResponse(res, error);
