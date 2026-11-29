@@ -4,22 +4,22 @@
 <meta name="theme-color" content="#090e18"><title>DhenLee Browsa Runner</title>
 <link rel="stylesheet" href="/style.css"></head>
 <body><main>
-<header class="head"><div><div class="logo tool-title">BROWSA RUNNER</div><div class="muted">AI browser task runner</div></div><span class="tag">Cloud Browser API</span></header>
+<header class="head"><div><div class="logo tool-title">MULTI BROWSER RUNNER</div><div class="muted">AI browser task runner</div></div><span class="tag">Cloud Browser API</span></header>
 
 <section class="panel compact">
 <div class="grid">
-<div><label>Runner</label><select id="agent"><option value="browsa">Browsa AI Task</option></select></div>
+<div><label>Server</label><select id="agent"><option value="auto">Server sesuai API key</option></select></div>
 <div><label>Model</label><select id="model">
-<option value="browsa-fast" selected>Browsa Fast (Hosted)</option><option value="browsa">Browsa (Hosted)</option><option value="browsa-smart">Browsa Smart (Hosted)</option><option value="custom">Model ID sendiri…</option>
+<optgroup label="Browsa"><option value="browsa-fast" selected>Browsa Fast (Hosted)</option><option value="browsa">Browsa (Hosted)</option><option value="browsa-smart">Browsa Smart (Hosted)</option></optgroup><optgroup label="Hyperbrowser"><option value="gpt-6.1-terra">GPT 6.1 Terra</option></optgroup><option value="custom">Model ID sendiri…</option>
 </select><input id="customModel" class="hide" style="margin-top:7px" placeholder="Model ID/provider:model sesuai key LLM tersimpan"></div>
 </div>
 <select id="reason" hidden><option>low</option><option selected>medium</option><option>high</option></select><input id="steps" type="hidden" value="20">
 </section>
 <section class="panel" id="monitorPanel">
 <div class="between"><h2 style="margin:0">Monitor</h2><span id="summary" class="tag">Belum berjalan</span></div>
-<div class="progress"><div id="bar" class="bar"></div></div><div id="info" class="hint" style="margin-top:8px">Siap. Tambahkan Browsa API key untuk memulai.</div>
+<div class="progress"><div id="bar" class="bar"></div></div><div id="info" class="hint" style="margin-top:8px">Siap. Tambahkan API key Browsa atau Hyperbrowser untuk memulai.</div>
 <div id="activity" class="monitor-live idle"><span class="live-copy">Proses pembuatan belum berjalan.</span></div>
-<div id="liveBrowser" class="live-browser hide"><div class="between"><strong>Browser live · <span id="liveAccount"></span></strong></div><iframe id="liveFrame" title="Live view browser Browsa" referrerpolicy="no-referrer" allow="fullscreen; clipboard-read; clipboard-write"></iframe></div>
+<div id="liveBrowser" class="live-browser"><div class="between"><strong>Browser live · <span id="liveAccount"></span></strong><a id="liveOpen" class="tag live-open disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Buka Live View</a></div><div id="liveHint" class="hint" style="margin-top:8px">Menunggu tautan live Browsa…</div></div>
 <div id="results" class="results" style="margin-top:12px"><div class="hint">Hasil proses akan muncul di sini.</div></div>
 <div class="between" style="margin-top:10px"><span id="txtStatus" class="txt-status">TXT: belum ada hasil</span><div class="row"><button class="alt" id="copyAll">Salin semua</button><button class="alt" id="downloadSuccess">Unduh TXT sukses</button><button class="alt" id="downloadFailed">Unduh TXT gagal</button><button class="alt" id="reset">Bersihkan layar</button></div></div>
 </section>
@@ -28,26 +28,17 @@
 <textarea id="prompt" placeholder="Tulis perintah untuk agent..."></textarea>
 <div class="row actions" style="margin-top:10px"><button id="run">Kirim</button></div>
 </section>
-<section class="panel" id="extractPanel">
-<div class="between"><h2 style="margin:0">Ekstrak Data</h2><span class="tag">TXT cleaner</span></div>
-<div class="hint" style="margin:6px 0 10px">Upload hasil unduhan, pilih data yang mau diambil, lalu hasil bersih tanpa label akan dibuat otomatis.</div>
-<label for="extractFile">Upload TXT hasil</label><input id="extractFile" type="file" accept=".txt,text/plain">
-<div class="row actions" style="margin-top:10px"><button id="extractApiMenu">Ekstrak API</button><button class="alt" id="extractAccountMenu">Ekstrak Akun &amp; PW</button><button class="alt" id="extractRecoveryMenu">Akun, PW &amp; Recovery</button></div>
-<div class="grid" style="margin-top:8px"><div><label>Yang diambil</label><select id="extractMode"><option value="account">Email + Password</option><option value="accountRecovery">Akun + PW + Email Pemulihan</option><option value="api">API key</option><option value="email">Email saja</option><option value="password">Password saja</option></select></div><div><label>Format hasil</label><select id="extractFormat"><option value="space">Email Password</option><option value="pipe">Email | Password</option><option value="colon">Email:Password</option></select></div></div>
-<label for="extractInput">Teks sumber</label><textarea id="extractInput" placeholder="Atau tempel isi TXT di sini..."></textarea>
-<div class="row" style="margin-top:8px"><button id="extractRun">Ekstrak</button><button class="alt" id="extractClear">Bersihkan layar ekstrak</button><button class="alt" id="extractCopy">Salin hasil</button><button class="alt" id="extractDownload">Unduh hasil TXT</button></div>
-<label for="extractOutput">Hasil bersih</label><textarea id="extractOutput" readonly placeholder="Hasil tanpa kata-kata tambahan akan muncul di sini..."></textarea>
-</section>
 <section class="panel" id="apiPanelAnchor">
 <h2>Menu API</h2>
 <div class="grid">
+<div><label>Server untuk key ini</label><select id="apiProvider"><option value="browsa">Browsa</option><option value="hyperbrowser">Hyperbrowser</option></select></div>
 <div><label>Nama (opsional)</label><input id="apiName" placeholder="Misalnya: Akun utama"></div>
-<div><label>Browsa API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Tempel Browsa key agt_live_…"></div>
+<div><label id="apiKeyLabel">Browsa API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Tempel Browsa key agt_live_…"></div>
 </div>
 <div class="row" style="margin-top:10px"><button id="add">+ Tambah API</button><button class="alt" id="clear">Hapus semua API key</button></div>
 <label>Atau upload TXT — satu API key per baris</label><input id="file" type="file" accept=".txt,text/plain">
-<div class="between" style="margin-top:10px"><span id="apiStorageStatus" class="hint">Browsa key disimpan di browser ini</span><span id="apiBadge" class="api-count">0</span></div>
-<p class="hint" style="margin:7px 0 0">Key tersimpan di localStorage browser tanpa enkripsi dan dikirim ke backend aplikasi ini, lalu diteruskan ke API Browsa melalui HTTPS. Hindari perangkat bersama; hapus key setelah selesai.</p>
+<div class="between" style="margin-top:10px"><span id="apiStorageStatus" class="hint">API keys disimpan di browser ini</span><span id="apiBadge" class="api-count">0</span></div>
+<p class="hint" style="margin:7px 0 0">API key tersimpan di localStorage browser tanpa enkripsi, lalu diteruskan server ke provider yang dipilih melalui HTTPS. Hindari perangkat bersama; hapus key setelah selesai.</p>
 <div id="keyList" class="key-list"></div>
 </section>
 </main>
@@ -58,13 +49,13 @@ function loadApiKeys(){
   try{
     const saved=JSON.parse(localStorage.getItem(API_STORAGE_KEY)||"[]");
     if(!Array.isArray(saved))return [];
-    return saved.filter(x=>x&&typeof x.key==="string"&&x.key.trim()).slice(0,100).map((x,i)=>({name:typeof x.name==="string"&&x.name.trim()?x.name:`Akun API ${i+1}`,key:x.key,selected:true}));
+    return saved.filter(x=>x&&typeof x.key==="string"&&x.key.trim()).slice(0,100).map((x,i)=>({id:x.id||`legacy-${i}`,name:typeof x.name==="string"&&x.name.trim()?x.name:`Akun API ${i+1}`,key:x.key,provider:x.provider==="hyperbrowser"?"hyperbrowser":"browsa",selected:true}));
   }catch{return [];}
 }
-let apiKeys=loadApiKeys(), records=[], isRunning=false, liveFrameUrl="", activityIndex=0, lastOutcome="", lastOutcomeAt=0;
+let apiKeys=loadApiKeys(), records=[], isRunning=false, activityIndex=0, lastOutcome="", lastOutcomeAt=0;
 function persistApiKeys(){
   try{
-    if(apiKeys.length)localStorage.setItem(API_STORAGE_KEY,JSON.stringify(apiKeys.map(({name,key})=>({name,key}))));
+    if(apiKeys.length)localStorage.setItem(API_STORAGE_KEY,JSON.stringify(apiKeys.map(({id,name,key,provider})=>({id,name,key,provider}))));
     else localStorage.removeItem(API_STORAGE_KEY);
     $("apiStorageStatus").textContent="Tersimpan di browser ini";
     return true;
@@ -75,18 +66,35 @@ function persistApiKeys(){
   }
 }
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function keyStatus(key){
+  const record=records.find(r=>r.apiId===key.id);
+  return record?record.status:"ready";
+}
+function statusLabel(status){return ({ready:"SIAP",queued:"ANTRE",running:"JALAN",success:"OK",failed:"GAGAL"})[status]||"SIAP";}
 function renderKeys(){
   $("apiBadge").textContent=String(apiKeys.length);
-  $("keyList").innerHTML=apiKeys.map((k,i)=>`<div class="key-item" title="${esc(k.name)}"><span>API (${i+1})</span><span class="hint">••••••••</span><button class="alt" data-remove-key="${i}" aria-label="Hapus API (${i+1})">Hapus</button></div>`).join("")||`<div class="hint">Belum ada API key.</div>`;
+  $("keyList").innerHTML=apiKeys.map((k,i)=>{const status=keyStatus(k);const providerLabel=k.provider==="hyperbrowser"?"Hyperbrowser":"Browsa";return `<div class="key-item" title="${esc(k.name)}"><span class="api-index">API (${i+1})</span><span class="provider-chip">${providerLabel}</span><span class="pill status ${statusClass(status)}">${statusLabel(status)}</span><button class="alt" data-remove-key="${i}" aria-label="Hapus API (${i+1})">×</button></div>`;}).join("")||`<div class="hint">Belum ada API key.</div>`;
 }
-
-$("add").onclick=()=>{const key=$("apiKey").value.trim();if(!/^agt_live_[a-f0-9]{24}$/i.test(key))return alert("Masukkan Browsa API key valid dengan format agt_live_…");if(apiKeys.length>=100)return alert("Maksimal 100 API key.");apiKeys.push({name:$("apiName").value.trim()||`Akun API ${apiKeys.length+1}`,key,selected:true});persistApiKeys();$("apiName").value="";$("apiKey").value="";renderKeys();};
+function updateProviderFields(){
+  const hyper=$("apiProvider").value==="hyperbrowser";
+  $("apiKeyLabel").textContent=hyper?"Hyperbrowser API Key":"Browsa API Key";
+  $("apiKey").placeholder=hyper?"Tempel Hyperbrowser API key":"Tempel Browsa key agt_live_…";
+}
+function validProviderKey(provider,key){return provider==="hyperbrowser"?Boolean(key&&key.length<=500&&!/\s/.test(key)):/^agt_live_[a-f0-9]{24}$/i.test(key);}
+$("apiProvider").onchange=updateProviderFields;
+$("add").onclick=()=>{const key=$("apiKey").value.trim(),provider=$("apiProvider").value;if(!validProviderKey(provider,key))return alert(provider==="hyperbrowser"?"Masukkan Hyperbrowser API key yang valid.":"Masukkan Browsa API key valid dengan format agt_live_…");if(apiKeys.length>=100)return alert("Maksimal 100 API key.");apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:$("apiName").value.trim()||`Akun API ${apiKeys.length+1}`,key,provider,selected:true});persistApiKeys();$("apiName").value="";$("apiKey").value="";renderKeys();};
 $("clear").onclick=()=>{if(isRunning)return alert("Tunggu task selesai dulu.");apiKeys=[];persistApiKeys();renderKeys();};
 $("keyList").onclick=e=>{const b=e.target.closest("[data-remove-key]");if(!b||isRunning)return;apiKeys.splice(Number(b.dataset.removeKey),1);persistApiKeys();renderKeys();};
-$("file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const lines=(await f.text()).split(/\r?\n/).map(s=>s.trim()).filter(s=>/^agt_live_[a-f0-9]{24}$/i.test(s));for(const key of lines){if(apiKeys.length>=100)break;apiKeys.push({name:`Imported ${apiKeys.length+1}`,key,selected:true});}persistApiKeys();renderKeys();e.target.value="";};
+$("file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const provider=$("apiProvider").value;const lines=(await f.text()).split(/\r?\n/).map(s=>s.trim()).filter(key=>validProviderKey(provider,key));for(const key of lines){if(apiKeys.length>=100)break;apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:`Imported ${apiKeys.length+1}`,key,provider,selected:true});}persistApiKeys();renderKeys();e.target.value="";};
 
 $("model").onchange=()=>{$("customModel").classList.toggle("hide",$("model").value!=="custom");};
-function getModel(){return $("model").value==="custom"?$("customModel").value.trim():$("model").value;}
+function getModel(provider){
+  const selected=$("model").value;
+  if(selected==="custom")return $("customModel").value.trim();
+  const browsaModels=["browsa-fast","browsa","browsa-smart"];
+  if(provider==="hyperbrowser")return "gpt-6.1-terra";
+  return browsaModels.includes(selected)?selected:"browsa-fast";
+}
 function statusClass(s){return ["success","failed","running","queued"].includes(s)?s:"queued";}
 function cleanText(value){return String(value??"").replace(/\bHyperbrowser\b[:：]?\s*/gi,"").replace(/\n{3,}/g,"\n\n").trim();}
 function resultHasFailureText(output,error=""){
@@ -94,14 +102,19 @@ function resultHasFailureText(output,error=""){
   return /\b(gagal|failed|failure|error|belum\s+(?:berhasil|selesai|tersedia|dibuat|dikirim|terverifikasi|muncul|masuk|diterima|terkirim)|belum\s+(?:bisa|dapat)\b|tidak\s+(?:berhasil|tersedia|dibuat|dikirim|menampilkan|muncul)|belum\s+ada|berhenti|tidak\s+dapat)\b/i.test(text);
 }
 function updateLiveBrowser(){
-  const active=records.find(r=>r.status==="running"&&r.liveUrl);
-  const box=$("liveBrowser"), frame=$("liveFrame");
-  if(!active){box.classList.add("hide");if(liveFrameUrl){frame.removeAttribute("src");liveFrameUrl="";}return;}
-  let url;
-  try{const parsed=new URL(active.liveUrl);if(parsed.protocol!=="https:"||!(parsed.hostname==="browsa.io"||parsed.hostname.endsWith(".browsa.io")))throw new Error("Live View host is not trusted");url=parsed.href;}
-  catch{box.classList.add("hide");if(liveFrameUrl){frame.removeAttribute("src");liveFrameUrl="";}return;}
-  box.classList.remove("hide");$("liveAccount").textContent=active.name;
-  if(liveFrameUrl!==url){frame.src=url;liveFrameUrl=url;}
+  const active=records.find(r=>(r.status==="running"||r.status==="queued"));
+  const link=$("liveOpen"), hint=$("liveHint");
+  if(!active){$("liveAccount").textContent="—";link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Browser live akan tersedia saat task berjalan.";return;}
+  $("liveAccount").textContent=active.name;
+  if(!active.liveUrl){link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Task berjalan. Menunggu tautan Live View dari provider…";return;}
+  try{
+    const parsed=new URL(active.liveUrl);
+    if(parsed.protocol!=="https:"||!(parsed.hostname==="browsa.io"||parsed.hostname.endsWith(".browsa.io")||parsed.hostname==="hyperbrowser.ai"||parsed.hostname.endsWith(".hyperbrowser.ai")))throw new Error("Live View host tidak dipercaya");
+    link.href=parsed.href;link.classList.remove("disabled");link.removeAttribute("aria-disabled");
+    hint.textContent="Link akses satu kali. Ketuk Buka Live View untuk membukanya di tab baru; jangan dibagikan.";
+  }catch{
+    link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Tautan Live View dari provider tidak valid.";
+  }
 }
 function renderActivity(){
   const box=$("activity");
@@ -120,6 +133,7 @@ function renderActivity(){
   }
 }
 function render(){
+  renderKeys();
   updateLiveBrowser();
   const finished=records.filter(r=>["success","failed"].includes(r.status)).length;
   const ok=records.filter(r=>r.status==="success").length, bad=records.filter(r=>r.status==="failed").length;
@@ -132,16 +146,17 @@ function render(){
 $("results").onclick=e=>{const b=e.target.closest("[data-copy]");if(!b)return;const r=records.find(x=>x.id===b.dataset.copy);if(r)navigator.clipboard.writeText(`${r.name} — ${r.status.toUpperCase()}\n${cleanText(r.output||r.error||"")}`);};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function post(path,data){const response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});let body={};try{body=await response.json();}catch{}if(!response.ok)throw new Error(body.error||`HTTP ${response.status}`);return body;}
-async function runOne(rec,task,agent,llm,reasoningEffort,maxSteps){
+async function runOne(rec,task,reasoningEffort,maxSteps){
+  const llm=getModel(rec.provider);
   try{
-    const started=await post("/api/start",{apiKey:rec.key,task,llm,reasoning:reasoningEffort,maxSteps});
+    const started=await post("/api/start",{provider:rec.provider,apiKey:rec.key,task,llm,reasoning:reasoningEffort,maxSteps});
     rec.jobId=started.jobId;rec.liveUrl=started.liveUrl;rec.sessionId=started.sessionId;rec.startedAt=new Date().toLocaleTimeString();rec.status="running";rec.output="Job berjalan; menunggu hasil dari server…";render();
     let tries=0;
     while(tries++<180){
       await sleep(3500);
       try{
-        const check=await post("/api/status",{apiKey:rec.key,jobId:rec.jobId});
-        if(check.liveUrl)rec.liveUrl=check.liveUrl;
+        const check=await post("/api/status",{provider:rec.provider,apiKey:rec.key,jobId:rec.jobId});
+        if(check.liveUrl&&!rec.liveUrl)rec.liveUrl=check.liveUrl;
         if(check.terminal){rec.output=check.output||"";rec.error=check.error||"";rec.status=check.status==="success"&&!resultHasFailureText(rec.output,rec.error)?"success":"failed";lastOutcome=rec.status;lastOutcomeAt=Date.now();rec.steps=check.steps;rec.finishedAt=check.finishedAt;render();return;}
         rec.status="running";rec.progress=check.status||"running";rec.output=`Status server: ${rec.progress}. Job ID: ${rec.jobId}`;render();
       }catch(err){rec.pollError=err.message;rec.output=`Menunggu status server… (${err.message})`;render();await sleep(2500);}
@@ -154,68 +169,23 @@ async function runTasks(task=$("prompt").value.trim()){
   if(!task)return alert("Tulis prompt dulu.");
   const selected=apiKeys;const count=selected.length;
   if(!count)return alert("Tambahkan API key dulu.");
-  const agent=$("agent").value,llm=getModel(),maxSteps=Number($("steps").value);
-  if(!llm)return alert("Pilih/isi model ID.");if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>100)return alert("Max steps harus 1–100.");
+  const maxSteps=Number($("steps").value);
+  if($("model").value==="custom"&&!$("customModel").value.trim())return alert("Isi model ID dulu.");if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>100)return alert("Max steps harus 1–100.");
   const chosen=selected.slice();
-  records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,name:k.name,key:k.key,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
+  records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,apiId:k.id,name:k.name,key:k.key,provider:k.provider,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
   isRunning=true;$("run").disabled=true;$("info").textContent=`Mengirim ke ${count} API…`;$("summary").textContent="Sedang berjalan";$("bar").style.width="0%";render();
   // Start every selected API immediately; each job is monitored independently.
-  await Promise.all(records.map(rec=>runOne(rec,task,agent,llm,$("reason").value,maxSteps)));
+  await Promise.all(records.map(rec=>runOne(rec,task,$("reason").value,maxSteps)));
   isRunning=false;$("run").disabled=false;$("info").textContent="Semua proses selesai.";render();
 }
 $("run").onclick=()=>runTasks();
-$("reset").onclick=()=>{if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");records=[];activityIndex=0;lastOutcome="";lastOutcomeAt=0;$("summary").textContent="Belum berjalan";$("bar").style.width="0";$("info").textContent="Siap. Tambahkan Browsa API key untuk memulai.";$("txtStatus").textContent="TXT: belum ada hasil";$("extractInput").value="";$("extractOutput").value="";render();};
+$("reset").onclick=()=>{if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");records=[];activityIndex=0;lastOutcome="";lastOutcomeAt=0;$("summary").textContent="Belum berjalan";$("bar").style.width="0";$("info").textContent="Siap. Tambahkan API key Browsa atau Hyperbrowser untuk memulai.";$("txtStatus").textContent="TXT: belum ada hasil";render();};
 function allText(){return records.map(r=>`${r.name} | ${r.status.toUpperCase()}${r.jobId?" | Job: "+r.jobId:""}\n${cleanText(r.output||r.error||"")}`).join("\n\n==============================\n\n");}
 function statusText(status){return records.filter(r=>r.status===status).map(r=>`${r.name} | ${status.toUpperCase()}${r.jobId?" | Job: "+r.jobId:""}\n${cleanText(r.output||r.error||"")}`).join("\n\n==============================\n\n");}
 function downloadText(status){const text=statusText(status);if(!text)return alert(`Belum ada hasil ${status===`success`?`sukses`:`gagal`}.`);const blob=new Blob([text],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`dhenlee-ai-${status}.txt`;a.click();URL.revokeObjectURL(url);}
 $("copyAll").onclick=()=>{if(!records.length)return alert("Belum ada hasil.");navigator.clipboard.writeText(allText());};
 $("downloadSuccess").onclick=()=>downloadText("success");
 $("downloadFailed").onclick=()=>downloadText("failed");
-const extractEmail=/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/ig;
-function uniq(values){return [...new Set(values.map(v=>String(v).trim()).filter(Boolean))];}
-function extractClean(){
-  const source=$("extractInput").value||"", mode=$("extractMode").value, format=$("extractFormat").value;
-  if(!source.trim())return alert("Upload atau tempel TXT dulu.");
-  const emails=uniq(source.match(extractEmail)||[]), passwords=[], pairs=[];
-  for(const line of source.split(/\r?\n/)){
-    const email=line.match(extractEmail)?.[0]||"";
-    const pass=line.match(/(?:password|passwd|pass|pw)\s*[:=|\-]\s*([^\s|,;]+)|(?:password|passwd|pass|pw)\s+([^\s|,;]+)/i);
-    const password=(pass?.[1]||pass?.[2]||"").replace(/["'`]+$/g,"");
-    if(password)passwords.push(password);
-    if(email&&password)pairs.push({email,password});
-  }
-  if(!pairs.length&&emails.length&&passwords.length&&emails.length===passwords.length)emails.forEach((email,i)=>pairs.push({email,password:passwords[i]}));
-  let output="";
-  if(mode==="api"){
-    const labeled=[...source.matchAll(/(?:api(?:\s*key)?|apikey)\s*[:=|]\s*([A-Za-z0-9_.\/-]{12,})/ig)].map(m=>m[1]);
-    const prefixed=[...source.matchAll(/\b(?:agt_live|hb|sk|pk)_[A-Za-z0-9_-]{12,}\b/g)].map(m=>m[0]);
-    output=uniq([...labeled,...prefixed]).join("\n");
-  }else if(mode==="email")output=emails.join("\n");
-  else if(mode==="password")output=uniq(passwords).join("\n");
-  else if(mode==="accountRecovery"){
-    const sep=format==="pipe"?" | ":format==="colon"?":":" ", triples=[];
-    for(const line of source.split(/\r?\n/)){
-      const lineEmails=uniq(line.match(extractEmail)||[]);
-      const recoveryMatch=line.match(/(?:recovery|pemulihan|backup)\s*(?:email)?\s*[:=|\-]\s*([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i);
-      const recovery=recoveryMatch?.[1]||lineEmails[1]||"", main=lineEmails.find(e=>e.toLowerCase()!==recovery.toLowerCase())||lineEmails[0]||"";
-      const pass=line.match(/(?:password|passwd|pass|pw)\s*[:=|\-]\s*([^\s|,;]+)|(?:password|passwd|pass|pw)\s+([^\s|,;]+)/i);
-      const password=(pass?.[1]||pass?.[2]||"").replace(/["'`]+$/g,"");
-      if(main&&password&&recovery)triples.push(main+sep+password+sep+recovery);
-    }
-    if(!triples.length&&emails.length>=2&&passwords.length)triples.push(emails[0]+sep+passwords[0]+sep+emails[1]);
-    output=uniq(triples).join("\n");
-  }else{const sep=format==="pipe"?" | ":format==="colon"?":":" ";output=uniq(pairs.map(p=>p.email+sep+p.password)).join("\n");}
-  $("extractOutput").value=output;
-  $("txtStatus").textContent=`Ekstrak: ${output?output.split("\n").length:0} baris bersih`;
-}
-$("extractFile").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;$("extractInput").value=await file.text();extractClean();e.target.value="";};
-$("extractRun").onclick=extractClean;
-$("extractClear").onclick=()=>{$("extractInput").value="";$("extractOutput").value="";$("extractFile").value="";$("txtStatus").textContent="Ekstrak: layar dibersihkan";};
-$("extractApiMenu").onclick=()=>{$("extractMode").value="api";extractClean();};
-$("extractAccountMenu").onclick=()=>{$("extractMode").value="account";extractClean();};
-$("extractRecoveryMenu").onclick=()=>{$("extractMode").value="accountRecovery";extractClean();};
-$("extractCopy").onclick=()=>{const text=$("extractOutput").value;if(!text)return alert("Belum ada hasil ekstrak.");navigator.clipboard.writeText(text);};
-$("extractDownload").onclick=()=>{const text=$("extractOutput").value;if(!text)return alert("Belum ada hasil ekstrak.");const blob=new Blob([text+"\n"],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`hasil-ekstrak-${$("extractMode").value}.txt`;a.click();URL.revokeObjectURL(url);};
-renderKeys();render();
+updateProviderFields();renderKeys();render();
 setInterval(()=>{if(records.some(r=>r.status==="running"||r.status==="queued"))renderActivity();},1000);
 </script></body></html>
