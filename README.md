@@ -16,7 +16,7 @@ Ekstrak ZIP, unggah isi folder `dhenlee` ke repository, lalu import repository k
 
 Untuk Hyperbrowser, key diteruskan ke server `api.hyperbrowser.ai`; untuk Browsa, key diteruskan ke `browsa.io`. Key disimpan di `localStorage` browser tanpa enkripsi, jadi jangan gunakan perangkat bersama. Setiap API key terpilih memulai task sendiri dan biaya/concurrency mengikuti akun provider masing-masing.
 
-Task dipantau tiap 3,5 detik hingga maksimal 10 menit. Max steps default 20 dengan batas 100. Gunakan hanya akun dan situs yang berwenang diakses.
+Task dipantau tiap 3,5 detik hingga maksimal 10 menit. Hyperbrowser memakai max steps 50; Browsa memakai 20 langkah secara default (batas validasi 100). Gunakan hanya akun dan situs yang berwenang diakses.
 
 ## Dokumentasi
 
