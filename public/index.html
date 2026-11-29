@@ -8,21 +8,29 @@
 
 <section class="panel compact">
 <div class="grid">
-<div><label>Server</label><select id="agent"><option value="auto">Server sesuai API key</option></select></div>
+<div><label>Server untuk Run</label><select id="runProvider"><option value="browsa">Browsa</option><option value="hyperbrowser">Hyperbrowser</option></select></div>
 <div><label>Model</label><select id="model">
 <optgroup label="Browsa"><option value="browsa-fast" selected>Browsa Fast (Hosted)</option><option value="browsa">Browsa (Hosted)</option><option value="browsa-smart">Browsa Smart (Hosted)</option></optgroup><optgroup label="Hyperbrowser"><option value="gpt-6.1-terra">GPT 6.1 Terra</option></optgroup><option value="custom">Model ID sendiri…</option>
 </select><input id="customModel" class="hide" style="margin-top:7px" placeholder="Model ID/provider:model sesuai key LLM tersimpan"></div>
 </div>
 <select id="reason" hidden><option>low</option><option selected>medium</option><option>high</option></select><input id="steps" type="hidden" value="20">
 </section>
-<section class="panel" id="monitorPanel">
-<div class="between"><h2 style="margin:0">Monitor</h2><span id="summary" class="tag">Belum berjalan</span></div>
-<div class="progress"><div id="bar" class="bar"></div></div><div id="info" class="hint" style="margin-top:8px">Siap. Tambahkan API key Browsa atau Hyperbrowser untuk memulai.</div>
-<div id="activity" class="monitor-live idle"><span class="live-copy">Proses pembuatan belum berjalan.</span></div>
-<div id="liveBrowser" class="live-browser"><div class="between"><strong>Browser live · <span id="liveAccount"></span></strong><a id="liveOpen" class="tag live-open disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Buka Live View</a></div><div id="liveHint" class="hint" style="margin-top:8px">Menunggu tautan live Browsa…</div></div>
-<div id="results" class="results" style="margin-top:12px"><div class="hint">Hasil proses akan muncul di sini.</div></div>
-<div class="between" style="margin-top:10px"><span id="txtStatus" class="txt-status">TXT: belum ada hasil</span><div class="row"><button class="alt" id="copyAll">Salin semua</button><button class="alt" id="downloadSuccess">Unduh TXT sukses</button><button class="alt" id="downloadFailed">Unduh TXT gagal</button><button class="alt" id="reset">Bersihkan layar</button></div></div>
+<div class="monitor-grid">
+<section class="panel monitor-panel" id="monitorPanelBrowsa">
+<div class="between"><h2 style="margin:0">Monitor · Browsa</h2><span id="summaryBrowsa" class="tag">Belum berjalan</span></div>
+<div class="progress"><div id="barBrowsa" class="bar"></div></div><div id="infoBrowsa" class="hint monitor-info" style="margin-top:8px">Siap untuk Browsa.</div>
+<div id="activityBrowsa" class="monitor-live idle monitor-activity"><span class="live-copy">Proses belum berjalan.</span></div>
+<div id="liveBrowserBrowsa" class="live-browser"><div class="between"><strong>Browser live · <span id="liveAccountBrowsa" class="live-account">—</span></strong><a id="liveOpenBrowsa" class="tag live-open disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Buka Live View</a></div><div id="liveHintBrowsa" class="hint monitor-live-hint" style="margin-top:8px">Browser live akan tersedia saat task berjalan.</div></div>
 </section>
+<section class="panel monitor-panel" id="monitorPanelHyperbrowser">
+<div class="between"><h2 style="margin:0">Monitor · Hyperbrowser</h2><span id="summaryHyperbrowser" class="tag">Belum berjalan</span></div>
+<div class="progress"><div id="barHyperbrowser" class="bar"></div></div><div id="infoHyperbrowser" class="hint monitor-info" style="margin-top:8px">Siap untuk Hyperbrowser.</div>
+<div id="activityHyperbrowser" class="monitor-live idle monitor-activity"><span class="live-copy">Proses belum berjalan.</span></div>
+<div id="liveBrowserHyperbrowser" class="live-browser"><div class="between"><strong>Browser live · <span id="liveAccountHyperbrowser" class="live-account">—</span></strong><a id="liveOpenHyperbrowser" class="tag live-open disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Buka Live View</a></div><div id="liveHintHyperbrowser" class="hint monitor-live-hint" style="margin-top:8px">Browser live akan tersedia saat task berjalan.</div></div>
+</section>
+</div>
+<section class="panel monitor-tools"><div class="between"><span id="txtStatus" class="txt-status">TXT: belum ada hasil</span><div class="row"><button class="alt" id="copyAll">Salin semua</button><button class="alt" id="downloadSuccess">Unduh TXT sukses</button><button class="alt" id="downloadFailed">Unduh TXT gagal</button><button class="alt" id="reset">Bersihkan layar</button></div></div></section>
+<div id="results" class="results" style="margin-top:12px"></div>
 <section class="panel">
 <label for="prompt" style="margin-top:0">Prompt</label>
 <textarea id="prompt" placeholder="Tulis perintah untuk agent..."></textarea>
@@ -87,6 +95,13 @@ $("clear").onclick=()=>{if(isRunning)return alert("Tunggu task selesai dulu.");a
 $("keyList").onclick=e=>{const b=e.target.closest("[data-remove-key]");if(!b||isRunning)return;apiKeys.splice(Number(b.dataset.removeKey),1);persistApiKeys();renderKeys();};
 $("file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const provider=$("apiProvider").value;const lines=(await f.text()).split(/\r?\n/).map(s=>s.trim()).filter(key=>validProviderKey(provider,key));for(const key of lines){if(apiKeys.length>=100)break;apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:`Imported ${apiKeys.length+1}`,key,provider,selected:true});}persistApiKeys();renderKeys();e.target.value="";};
 
+function updateRunModelOptions(){
+  const select=$("model"),hyper=$("runProvider").value==="hyperbrowser";
+  if(hyper){select.innerHTML='<option value="gpt-6.1-terra">GPT 6.1 Terra · OpenAI CUA</option>';select.disabled=true;$("customModel").classList.add("hide");return;}
+  select.innerHTML='<optgroup label="Browsa"><option value="browsa-fast">Browsa Fast (Hosted)</option><option value="browsa">Browsa (Hosted)</option><option value="browsa-smart">Browsa Smart (Hosted)</option></optgroup><option value="custom">Model ID sendiri…</option>';
+  select.disabled=false;select.value="browsa-fast";$("customModel").classList.add("hide");
+}
+$("runProvider").onchange=updateRunModelOptions;
 $("model").onchange=()=>{$("customModel").classList.toggle("hide",$("model").value!=="custom");};
 function getModel(provider){
   const selected=$("model").value;
@@ -101,47 +116,55 @@ function resultHasFailureText(output,error=""){
   const text=`${output||""} ${error||""}`.toLowerCase();
   return /\b(gagal|failed|failure|error|belum\s+(?:berhasil|selesai|tersedia|dibuat|dikirim|terverifikasi|muncul|masuk|diterima|terkirim)|belum\s+(?:bisa|dapat)\b|tidak\s+(?:berhasil|tersedia|dibuat|dikirim|menampilkan|muncul)|belum\s+ada|berhenti|tidak\s+dapat)\b/i.test(text);
 }
-function updateLiveBrowser(){
-  const active=records.find(r=>(r.status==="running"||r.status==="queued"));
-  const link=$("liveOpen"), hint=$("liveHint");
-  if(!active){$("liveAccount").textContent="—";link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Browser live akan tersedia saat task berjalan.";return;}
-  $("liveAccount").textContent=active.name;
+function monitorNode(provider,base){
+  const cap=provider==="browsa"?"Browsa":"Hyperbrowser";
+  return $(`${base}${cap}`);
+}
+function updateLiveBrowser(provider,providerRecords){
+  const active=providerRecords.find(r=>r.status==="running"||r.status==="queued");
+  const link=monitorNode(provider,"liveOpen"), hint=monitorNode(provider,"liveHint"), account=monitorNode(provider,"liveAccount");
+  if(!active){account.textContent="—";link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Browser live akan tersedia saat task berjalan.";return;}
+  account.textContent=active.name;
   if(!active.liveUrl){link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Task berjalan. Menunggu tautan Live View dari provider…";return;}
   try{
     const parsed=new URL(active.liveUrl);
     if(parsed.protocol!=="https:"||!(parsed.hostname==="browsa.io"||parsed.hostname.endsWith(".browsa.io")||parsed.hostname==="hyperbrowser.ai"||parsed.hostname.endsWith(".hyperbrowser.ai")))throw new Error("Live View host tidak dipercaya");
     link.href=parsed.href;link.classList.remove("disabled");link.removeAttribute("aria-disabled");
-    hint.textContent="Link akses satu kali. Ketuk Buka Live View untuk membukanya di tab baru; jangan dibagikan.";
+    hint.textContent="Link akses satu kali. Buka di tab baru dan jangan dibagikan.";
   }catch{
     link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Tautan Live View dari provider tidak valid.";
   }
 }
-function renderActivity(){
-  const box=$("activity");
-  if(!records.length){box.className="monitor-live idle";box.innerHTML='<span class="live-copy">Proses pembuatan belum berjalan.</span>';return;}
-  const active=records.filter(r=>r.status==="running"||r.status==="queued");
-  const finished=records.filter(r=>r.status==="success"||r.status==="failed").length;
+function renderActivity(provider,providerRecords){
+  const box=monitorNode(provider,"activity");
+  if(!providerRecords.length){box.className="monitor-live idle monitor-activity";box.innerHTML='<span class="live-copy">Proses belum berjalan.</span>';return;}
+  const active=providerRecords.filter(r=>r.status==="running"||r.status==="queued");
   if(active.length){
-    activityIndex=(activityIndex+1)%active.length;
-    box.className="monitor-live";
+    activityIndex=(activityIndex+1)%active.length;box.className="monitor-live monitor-activity";
     const falling=lastOutcome==="failed"&&Date.now()-lastOutcomeAt<1800;
-    box.innerHTML=`<span class="bike-scene"><span class="bike-rider ${falling?"fall":"success"}">🚴‍♂️</span></span><span class="loading-word">${falling?"GAGAL":"LOADING"}<span class="loading-dots">${falling?"":"..."}</span></span>`;
+    box.innerHTML=`<span class="bike-scene"><span class="bike-rider ${falling?"fall":"success"}">🚴‍♂️</span></span><span class="loading-word">${falling?"GAGAL":"RUNNING"}<span class="loading-dots">${falling?"":"..."}</span></span>`;
   }else{
-    const failed=records.filter(r=>r.status==="failed").length>0;
-    box.className=`monitor-live done${failed?" failed":""}`;
-    box.innerHTML=`<span class="bike-scene"><span class="bike-rider ${failed?"failed":"success"}">🚴‍♂️</span></span><span class="loading-word">${failed?"GAGAL":"SUKSES"}</span>`;
+    const failed=providerRecords.some(r=>r.status==="failed");
+    box.className=`monitor-live monitor-activity done${failed?" failed":""}`;
+    box.innerHTML=`<span class="bike-scene"><span class="bike-rider ${failed?"failed":"success"}">🚴‍♂️</span></span><span class="loading-word">${failed?"GAGAL":"SELESAI"}</span>`;
   }
 }
+function renderProviderMonitor(provider){
+  const mine=records.filter(r=>r.provider===provider);
+  const active=mine.filter(r=>r.status==="running"||r.status==="queued");
+  const finished=mine.filter(r=>r.status==="success"||r.status==="failed").length;
+  const ok=mine.filter(r=>r.status==="success").length,bad=mine.filter(r=>r.status==="failed").length;
+  const summary=monitorNode(provider,"summary"),bar=monitorNode(provider,"bar"),info=monitorNode(provider,"info");
+  summary.textContent=mine.length?`${ok} sukses · ${bad} gagal · ${active.length} proses`:"Belum berjalan";
+  bar.style.width=(mine.length?finished/mine.length*100:0)+"%";
+  info.textContent=active.length?`${active.length} API ${provider==="browsa"?"Browsa":"Hyperbrowser"} sedang berjalan.`:mine.length?`Run selesai · ${ok} sukses · ${bad} gagal.`:`Siap untuk ${provider==="browsa"?"Browsa":"Hyperbrowser"}.`;
+  renderActivity(provider,mine);updateLiveBrowser(provider,mine);
+}
 function render(){
-  renderKeys();
-  updateLiveBrowser();
-  const finished=records.filter(r=>["success","failed"].includes(r.status)).length;
-  const ok=records.filter(r=>r.status==="success").length, bad=records.filter(r=>r.status==="failed").length;
-  $("summary").textContent=`${ok} sukses · ${bad} gagal · ${records.length-finished} proses`;
-  $("bar").style.width=(records.length?finished/records.length*100:0)+"%";
-  renderActivity();
-  $("txtStatus").textContent=`TXT live: ${ok} sukses · ${bad} gagal · siap diunduh`;
-  $("results").innerHTML=records.map(r=>`<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="row"><span class="pill status ${statusClass(r.status)}">${esc(r.status.toUpperCase())}</span>${["queued","running"].includes(r.status)?`<span class="loading-chip"><i class="spinner"></i>${r.status==="queued"?"Menunggu":"Running"}</span>`:""}</span></div><div class="hint">${esc(r.finishedAt||r.startedAt||"")}</div><pre>${esc(cleanText(r.output||r.error||"Tidak ada detail hasil dari server."))}</pre><div class="row"><button class="alt" data-copy="${r.id}">Salin hasil</button></div></div>`).join("")||`<div class="hint">Belum ada hasil.</div>`;
+  renderKeys();renderProviderMonitor("browsa");renderProviderMonitor("hyperbrowser");
+  const ok=records.filter(r=>r.status==="success").length,bad=records.filter(r=>r.status==="failed").length;
+  $("txtStatus").textContent=`TXT: ${ok} sukses · ${bad} gagal · siap diunduh`;
+  $("results").innerHTML=records.map(r=>`<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="row"><span class="pill status ${statusClass(r.status)}">${esc(r.status.toUpperCase())}</span></span></div><div class="hint">${esc(r.finishedAt||r.startedAt||"")}</div><pre>${esc(cleanText(r.output||r.error||"Tidak ada detail hasil dari server."))}</pre><div class="row"><button class="alt" data-copy="${r.id}">Salin hasil</button></div></div>`).join("");
 }
 $("results").onclick=e=>{const b=e.target.closest("[data-copy]");if(!b)return;const r=records.find(x=>x.id===b.dataset.copy);if(r)navigator.clipboard.writeText(`${r.name} — ${r.status.toUpperCase()}\n${cleanText(r.output||r.error||"")}`);};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -167,25 +190,25 @@ async function runOne(rec,task,reasoningEffort,maxSteps){
 async function runTasks(task=$("prompt").value.trim()){
   if(isRunning)return;
   if(!task)return alert("Tulis prompt dulu.");
-  const selected=apiKeys;const count=selected.length;
-  if(!count)return alert("Tambahkan API key dulu.");
+  const provider=$("runProvider").value;const selected=apiKeys.filter(k=>k.provider===provider);const count=selected.length;
+  if(!count)return alert(`Belum ada API key ${provider==="hyperbrowser"?"Hyperbrowser":"Browsa"}. Tambahkan key provider tersebut di Menu API.`);
   const maxSteps=Number($("steps").value);
   if($("model").value==="custom"&&!$("customModel").value.trim())return alert("Isi model ID dulu.");if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>100)return alert("Max steps harus 1–100.");
   const chosen=selected.slice();
   records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,apiId:k.id,name:k.name,key:k.key,provider:k.provider,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
-  isRunning=true;$("run").disabled=true;$("info").textContent=`Mengirim ke ${count} API…`;$("summary").textContent="Sedang berjalan";$("bar").style.width="0%";render();
+  isRunning=true;$("run").disabled=true;render();
   // Start every selected API immediately; each job is monitored independently.
   await Promise.all(records.map(rec=>runOne(rec,task,$("reason").value,maxSteps)));
-  isRunning=false;$("run").disabled=false;$("info").textContent="Semua proses selesai.";render();
+  isRunning=false;$("run").disabled=false;render();
 }
 $("run").onclick=()=>runTasks();
-$("reset").onclick=()=>{if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");records=[];activityIndex=0;lastOutcome="";lastOutcomeAt=0;$("summary").textContent="Belum berjalan";$("bar").style.width="0";$("info").textContent="Siap. Tambahkan API key Browsa atau Hyperbrowser untuk memulai.";$("txtStatus").textContent="TXT: belum ada hasil";render();};
+$("reset").onclick=()=>{if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");records=[];activityIndex=0;lastOutcome="";lastOutcomeAt=0;render();};
 function allText(){return records.map(r=>`${r.name} | ${r.status.toUpperCase()}${r.jobId?" | Job: "+r.jobId:""}\n${cleanText(r.output||r.error||"")}`).join("\n\n==============================\n\n");}
 function statusText(status){return records.filter(r=>r.status===status).map(r=>`${r.name} | ${status.toUpperCase()}${r.jobId?" | Job: "+r.jobId:""}\n${cleanText(r.output||r.error||"")}`).join("\n\n==============================\n\n");}
 function downloadText(status){const text=statusText(status);if(!text)return alert(`Belum ada hasil ${status===`success`?`sukses`:`gagal`}.`);const blob=new Blob([text],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`dhenlee-ai-${status}.txt`;a.click();URL.revokeObjectURL(url);}
 $("copyAll").onclick=()=>{if(!records.length)return alert("Belum ada hasil.");navigator.clipboard.writeText(allText());};
 $("downloadSuccess").onclick=()=>downloadText("success");
 $("downloadFailed").onclick=()=>downloadText("failed");
-updateProviderFields();renderKeys();render();
-setInterval(()=>{if(records.some(r=>r.status==="running"||r.status==="queued"))renderActivity();},1000);
+updateProviderFields();updateRunModelOptions();renderKeys();render();
+setInterval(()=>{for(const provider of ["browsa","hyperbrowser"]){const mine=records.filter(r=>r.provider===provider);if(mine.some(r=>r.status==="running"||r.status==="queued"))renderActivity(provider,mine);}},1000);
 </script></body></html>
