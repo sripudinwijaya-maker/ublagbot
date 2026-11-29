@@ -15,7 +15,7 @@ export default async function handler(req, res) {
       return send(res, 400, { error: "Job ID Browsa tidak valid." });
     }
     const path = provider === "hyperbrowser"
-      ? `/api/task/browser-use/${encodeURIComponent(jobId)}`
+      ? `/api/task/cua/${encodeURIComponent(jobId)}`
       : `/v1/jobs/${encodeURIComponent(jobId)}`;
     const job = await providerRequest(provider, apiKey, path);
     const status = String(job.status || "unknown").toLowerCase();

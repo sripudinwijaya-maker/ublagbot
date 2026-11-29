@@ -37,7 +37,7 @@ export function validateTask(body, provider = "browsa") {
     throw new Error("Max steps harus antara 1–100.");
   }
   const defaultModel = provider === "hyperbrowser" ? "gpt-6.1-terra" : "browsa-fast";
-  const model = typeof body.llm === "string" ? body.llm.trim() : defaultModel;
+  const model = provider === "hyperbrowser" ? "gpt-6.1-terra" : typeof body.llm === "string" ? body.llm.trim() : defaultModel;
   if (!model || model.length > 160) throw new Error("Model tidak valid.");
   const allowedReasoning = ["low", "medium", "high"];
   const reasoning = provider === "browsa" && allowedReasoning.includes(body.reasoning) ? body.reasoning : undefined;

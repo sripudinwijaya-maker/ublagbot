@@ -8,9 +8,9 @@ export default async function handler(req, res) {
     const input = validateTask(req.body, provider);
     let started;
     if (provider === "hyperbrowser") {
-      started = await providerRequest(provider, apiKey, "/api/task/browser-use", {
+      started = await providerRequest(provider, apiKey, "/api/task/cua", {
         method: "POST",
-        body: JSON.stringify({ task: input.task, llm: input.model, maxSteps: input.maxSteps })
+        body: JSON.stringify({ task: input.task, llm: "gpt-6.1-terra", maxSteps: input.maxSteps, useComputerAction: true })
       });
     } else {
       const task = { task: input.task, llm: input.model, max_steps: input.maxSteps };
