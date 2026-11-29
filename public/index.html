@@ -8,25 +8,23 @@
 
 <section class="panel compact">
 <div class="grid">
-<div><label>Server untuk Run</label><select id="runProvider"><option value="browsa">Browsa</option><option value="hyperbrowser">Hyperbrowser</option></select></div>
+<div><label>Server untuk Run</label><select id="runProvider"><option value="browsa">Server A</option><option value="hyperbrowser">Server B</option></select></div>
 <div><label>Model</label><select id="model">
-<optgroup label="Browsa"><option value="browsa-fast" selected>Browsa Fast (Hosted)</option><option value="browsa">Browsa (Hosted)</option><option value="browsa-smart">Browsa Smart (Hosted)</option></optgroup><optgroup label="Hyperbrowser"><option value="gpt-6.1-terra">GPT 6.1 Terra</option></optgroup><option value="custom">Model ID sendiri…</option>
+<optgroup label="Server A"><option value="browsa-fast" selected>Model A Fast</option><option value="browsa">Model A</option><option value="browsa-smart">Model A Smart</option></optgroup><option value="custom">Model ID sendiri…</option>
 </select><input id="customModel" class="hide" style="margin-top:7px" placeholder="Model ID/provider:model sesuai key LLM tersimpan"></div>
 </div>
 <select id="reason" hidden><option>low</option><option selected>medium</option><option>high</option></select><input id="steps" type="hidden" value="20">
 </section>
 <div class="monitor-grid">
 <section class="panel monitor-panel" id="monitorPanelBrowsa">
-<div class="between"><h2 style="margin:0">Monitor · Browsa</h2><span id="summaryBrowsa" class="tag">Belum berjalan</span></div>
-<div class="progress"><div id="barBrowsa" class="bar"></div></div><div id="infoBrowsa" class="hint monitor-info" style="margin-top:8px">Siap untuk Browsa.</div>
+<div class="between"><h2 style="margin:0">Monitor A</h2><span id="summaryBrowsa" class="tag">Belum berjalan</span></div>
+<div class="progress"><div id="barBrowsa" class="bar"></div></div><div id="infoBrowsa" class="hint monitor-info" style="margin-top:8px">Siap untuk Server A.</div>
 <div id="activityBrowsa" class="monitor-live idle monitor-activity"><span class="live-copy">Proses belum berjalan.</span></div>
-<div id="liveBrowserBrowsa" class="live-browser"><div class="between"><strong>Browser live · <span id="liveAccountBrowsa" class="live-account">—</span></strong><a id="liveOpenBrowsa" class="tag live-open disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Buka Live View</a></div><div id="liveHintBrowsa" class="hint monitor-live-hint" style="margin-top:8px">Browser live akan tersedia saat task berjalan.</div></div>
 </section>
 <section class="panel monitor-panel" id="monitorPanelHyperbrowser">
-<div class="between"><h2 style="margin:0">Monitor · Hyperbrowser</h2><span id="summaryHyperbrowser" class="tag">Belum berjalan</span></div>
-<div class="progress"><div id="barHyperbrowser" class="bar"></div></div><div id="infoHyperbrowser" class="hint monitor-info" style="margin-top:8px">Siap untuk Hyperbrowser.</div>
+<div class="between"><h2 style="margin:0">Monitor B</h2><span id="summaryHyperbrowser" class="tag">Belum berjalan</span></div>
+<div class="progress"><div id="barHyperbrowser" class="bar"></div></div><div id="infoHyperbrowser" class="hint monitor-info" style="margin-top:8px">Siap untuk Server B.</div>
 <div id="activityHyperbrowser" class="monitor-live idle monitor-activity"><span class="live-copy">Proses belum berjalan.</span></div>
-<div id="liveBrowserHyperbrowser" class="live-browser"><div class="between"><strong>Browser live · <span id="liveAccountHyperbrowser" class="live-account">—</span></strong><a id="liveOpenHyperbrowser" class="tag live-open disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Buka Live View</a></div><div id="liveHintHyperbrowser" class="hint monitor-live-hint" style="margin-top:8px">Browser live akan tersedia saat task berjalan.</div></div>
 </section>
 </div>
 <section class="panel monitor-tools"><div class="between"><span id="txtStatus" class="txt-status">TXT: belum ada hasil</span><div class="row"><button class="alt" id="copyAll">Salin semua</button><button class="alt" id="downloadSuccess">Unduh TXT sukses</button><button class="alt" id="downloadFailed">Unduh TXT gagal</button><button class="alt" id="reset">Bersihkan layar</button></div></div></section>
@@ -39,9 +37,9 @@
 <section class="panel" id="apiPanelAnchor">
 <h2>Menu API</h2>
 <div class="grid">
-<div><label>Server untuk key ini</label><select id="apiProvider"><option value="browsa">Browsa</option><option value="hyperbrowser">Hyperbrowser</option></select></div>
+<div><label>Server untuk key ini</label><select id="apiProvider"><option value="browsa">Server A</option><option value="hyperbrowser">Server B</option></select></div>
 <div><label>Nama (opsional)</label><input id="apiName" placeholder="Misalnya: Akun utama"></div>
-<div><label id="apiKeyLabel">Browsa API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Tempel Browsa key agt_live_…"></div>
+<div><label id="apiKeyLabel">API Key Server A</label><input id="apiKey" type="password" autocomplete="off" placeholder="Tempel API key Server A"></div>
 </div>
 <div class="row" style="margin-top:10px"><button id="add">+ Tambah API</button><button class="alt" id="clear">Hapus semua API key</button></div>
 <label>Atau upload TXT — satu API key per baris</label><input id="file" type="file" accept=".txt,text/plain">
@@ -81,24 +79,24 @@ function keyStatus(key){
 function statusLabel(status){return ({ready:"SIAP",queued:"ANTRE",running:"JALAN",success:"OK",failed:"GAGAL"})[status]||"SIAP";}
 function renderKeys(){
   $("apiBadge").textContent=String(apiKeys.length);
-  $("keyList").innerHTML=apiKeys.map((k,i)=>{const status=keyStatus(k);const providerLabel=k.provider==="hyperbrowser"?"Hyperbrowser":"Browsa";return `<div class="key-item" title="${esc(k.name)}"><span class="api-index">API (${i+1})</span><span class="provider-chip">${providerLabel}</span><span class="pill status ${statusClass(status)}">${statusLabel(status)}</span><button class="alt" data-remove-key="${i}" aria-label="Hapus API (${i+1})">×</button></div>`;}).join("")||`<div class="hint">Belum ada API key.</div>`;
+  $("keyList").innerHTML=apiKeys.map((k,i)=>{const status=keyStatus(k);const providerLabel=k.provider==="hyperbrowser"?"Server B":"Server A";return `<div class="key-item" title="${esc(k.name)}"><span class="api-index">API (${i+1})</span><span class="provider-chip">${providerLabel}</span><span class="pill status ${statusClass(status)}">${statusLabel(status)}</span><button class="alt" data-remove-key="${i}" aria-label="Hapus API (${i+1})">×</button></div>`;}).join("")||`<div class="hint">Belum ada API key.</div>`;
 }
 function updateProviderFields(){
   const hyper=$("apiProvider").value==="hyperbrowser";
-  $("apiKeyLabel").textContent=hyper?"Hyperbrowser API Key":"Browsa API Key";
-  $("apiKey").placeholder=hyper?"Tempel Hyperbrowser API key":"Tempel Browsa key agt_live_…";
+  $("apiKeyLabel").textContent=hyper?"API Key Server B":"API Key Server A";
+  $("apiKey").placeholder=hyper?"Tempel API key Server B":"Tempel API key Server A";
 }
 function validProviderKey(provider,key){return provider==="hyperbrowser"?Boolean(key&&key.length<=500&&!/\s/.test(key)):/^agt_live_[a-f0-9]{24}$/i.test(key);}
 $("apiProvider").onchange=updateProviderFields;
-$("add").onclick=()=>{const key=$("apiKey").value.trim(),provider=$("apiProvider").value;if(!validProviderKey(provider,key))return alert(provider==="hyperbrowser"?"Masukkan Hyperbrowser API key yang valid.":"Masukkan Browsa API key valid dengan format agt_live_…");if(apiKeys.length>=100)return alert("Maksimal 100 API key.");apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:$("apiName").value.trim()||`Akun API ${apiKeys.length+1}`,key,provider,selected:true});persistApiKeys();$("apiName").value="";$("apiKey").value="";renderKeys();};
+$("add").onclick=()=>{const key=$("apiKey").value.trim(),provider=$("apiProvider").value;if(!validProviderKey(provider,key))return alert(provider==="hyperbrowser"?"Masukkan API key Server B yang valid.":"Masukkan API key Server A yang valid.");if(apiKeys.length>=100)return alert("Maksimal 100 API key.");apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:$("apiName").value.trim()||`Akun API ${apiKeys.length+1}`,key,provider,selected:true});persistApiKeys();$("apiName").value="";$("apiKey").value="";renderKeys();};
 $("clear").onclick=()=>{if(isRunning)return alert("Tunggu task selesai dulu.");apiKeys=[];persistApiKeys();renderKeys();};
 $("keyList").onclick=e=>{const b=e.target.closest("[data-remove-key]");if(!b||isRunning)return;apiKeys.splice(Number(b.dataset.removeKey),1);persistApiKeys();renderKeys();};
 $("file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const provider=$("apiProvider").value;const lines=(await f.text()).split(/\r?\n/).map(s=>s.trim()).filter(key=>validProviderKey(provider,key));for(const key of lines){if(apiKeys.length>=100)break;apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:`Imported ${apiKeys.length+1}`,key,provider,selected:true});}persistApiKeys();renderKeys();e.target.value="";};
 
 function updateRunModelOptions(){
   const select=$("model"),hyper=$("runProvider").value==="hyperbrowser";
-  if(hyper){select.innerHTML='<option value="gpt-6.1-terra">GPT 6.1 Terra · OpenAI CUA</option>';select.disabled=true;$("customModel").classList.add("hide");return;}
-  select.innerHTML='<optgroup label="Browsa"><option value="browsa-fast">Browsa Fast (Hosted)</option><option value="browsa">Browsa (Hosted)</option><option value="browsa-smart">Browsa Smart (Hosted)</option></optgroup><option value="custom">Model ID sendiri…</option>';
+  if(hyper){select.innerHTML='<option value="gpt-6.1-terra">GPT 6.1 Terra</option>';select.disabled=true;$("customModel").classList.add("hide");return;}
+  select.innerHTML='<optgroup label="Server A"><option value="browsa-fast">Model A Fast</option><option value="browsa">Model A</option><option value="browsa-smart">Model A Smart</option></optgroup><option value="custom">Model ID sendiri…</option>';
   select.disabled=false;select.value="browsa-fast";$("customModel").classList.add("hide");
 }
 $("runProvider").onchange=updateRunModelOptions;
@@ -119,21 +117,6 @@ function resultHasFailureText(output,error=""){
 function monitorNode(provider,base){
   const cap=provider==="browsa"?"Browsa":"Hyperbrowser";
   return $(`${base}${cap}`);
-}
-function updateLiveBrowser(provider,providerRecords){
-  const active=providerRecords.find(r=>r.status==="running"||r.status==="queued");
-  const link=monitorNode(provider,"liveOpen"), hint=monitorNode(provider,"liveHint"), account=monitorNode(provider,"liveAccount");
-  if(!active){account.textContent="—";link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Browser live akan tersedia saat task berjalan.";return;}
-  account.textContent=active.name;
-  if(!active.liveUrl){link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Task berjalan. Menunggu tautan Live View dari provider…";return;}
-  try{
-    const parsed=new URL(active.liveUrl);
-    if(parsed.protocol!=="https:"||!(parsed.hostname==="browsa.io"||parsed.hostname.endsWith(".browsa.io")||parsed.hostname==="hyperbrowser.ai"||parsed.hostname.endsWith(".hyperbrowser.ai")))throw new Error("Live View host tidak dipercaya");
-    link.href=parsed.href;link.classList.remove("disabled");link.removeAttribute("aria-disabled");
-    hint.textContent="Link akses satu kali. Buka di tab baru dan jangan dibagikan.";
-  }catch{
-    link.removeAttribute("href");link.classList.add("disabled");link.setAttribute("aria-disabled","true");hint.textContent="Tautan Live View dari provider tidak valid.";
-  }
 }
 function renderActivity(provider,providerRecords){
   const box=monitorNode(provider,"activity");
@@ -157,8 +140,8 @@ function renderProviderMonitor(provider){
   const summary=monitorNode(provider,"summary"),bar=monitorNode(provider,"bar"),info=monitorNode(provider,"info");
   summary.textContent=mine.length?`${ok} sukses · ${bad} gagal · ${active.length} proses`:"Belum berjalan";
   bar.style.width=(mine.length?finished/mine.length*100:0)+"%";
-  info.textContent=active.length?`${active.length} API ${provider==="browsa"?"Browsa":"Hyperbrowser"} sedang berjalan.`:mine.length?`Run selesai · ${ok} sukses · ${bad} gagal.`:`Siap untuk ${provider==="browsa"?"Browsa":"Hyperbrowser"}.`;
-  renderActivity(provider,mine);updateLiveBrowser(provider,mine);
+  info.textContent=active.length?`${active.length} API sedang berjalan.`:mine.length?`Run selesai · ${ok} sukses · ${bad} gagal.`:`Siap · ${provider==="browsa"?"Server A":"Server B"}.`;
+  renderActivity(provider,mine);
 }
 function render(){
   renderKeys();renderProviderMonitor("browsa");renderProviderMonitor("hyperbrowser");
@@ -173,13 +156,12 @@ async function runOne(rec,task,reasoningEffort,maxSteps){
   const llm=getModel(rec.provider);
   try{
     const started=await post("/api/start",{provider:rec.provider,apiKey:rec.key,task,llm,reasoning:reasoningEffort,maxSteps});
-    rec.jobId=started.jobId;rec.liveUrl=started.liveUrl;rec.sessionId=started.sessionId;rec.startedAt=new Date().toLocaleTimeString();rec.status="running";rec.output="Job berjalan; menunggu hasil dari server…";render();
+    rec.jobId=started.jobId;rec.sessionId=started.sessionId;rec.startedAt=new Date().toLocaleTimeString();rec.status="running";rec.output="Job berjalan; menunggu hasil dari server…";render();
     let tries=0;
     while(tries++<180){
       await sleep(3500);
       try{
         const check=await post("/api/status",{provider:rec.provider,apiKey:rec.key,jobId:rec.jobId});
-        if(check.liveUrl&&!rec.liveUrl)rec.liveUrl=check.liveUrl;
         if(check.terminal){rec.output=check.output||"";rec.error=check.error||"";rec.status=check.status==="success"&&!resultHasFailureText(rec.output,rec.error)?"success":"failed";lastOutcome=rec.status;lastOutcomeAt=Date.now();rec.steps=check.steps;rec.finishedAt=check.finishedAt;render();return;}
         rec.status="running";rec.progress=check.status||"running";rec.output=`Status server: ${rec.progress}. Job ID: ${rec.jobId}`;render();
       }catch(err){rec.pollError=err.message;rec.output=`Menunggu status server… (${err.message})`;render();await sleep(2500);}
@@ -191,8 +173,8 @@ async function runTasks(task=$("prompt").value.trim()){
   if(isRunning)return;
   if(!task)return alert("Tulis prompt dulu.");
   const provider=$("runProvider").value;const selected=apiKeys.filter(k=>k.provider===provider);const count=selected.length;
-  if(!count)return alert(`Belum ada API key ${provider==="hyperbrowser"?"Hyperbrowser":"Browsa"}. Tambahkan key provider tersebut di Menu API.`);
-  const maxSteps=Number($("steps").value);
+  if(!count)return alert(`Belum ada API key Server ${provider==="hyperbrowser"?"B":"A"}. Tambahkan key tersebut di Menu API.`);
+  const maxSteps=provider==="hyperbrowser"?50:Number($("steps").value);
   if($("model").value==="custom"&&!$("customModel").value.trim())return alert("Isi model ID dulu.");if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>100)return alert("Max steps harus 1–100.");
   const chosen=selected.slice();
   records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,apiId:k.id,name:k.name,key:k.key,provider:k.provider,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
