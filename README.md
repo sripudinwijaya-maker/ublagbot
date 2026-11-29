@@ -1,34 +1,24 @@
-# DhenLee AI Multi Runner — Browsa API
+# DhenLee AI Multi Runner — Browsa + Hyperbrowser
 
-Aplikasi Vercel untuk menjalankan prompt melalui beberapa Browsa API key secara terpisah, memantau job, dan mengumpulkan hasil.
+Aplikasi Vercel ini menjalankan prompt melalui beberapa API key. Setiap key memilih provider-nya sendiri, jadi Browsa dan Hyperbrowser dapat dipakai bersama pada satu run. Daftar API menampilkan nomor API, provider, dan status dalam satu baris.
 
-## Integrasi Browsa
+## Provider dan endpoint
 
-- Backend mengirim request server-side ke `https://browsa.io/v1/tasks` dengan header `X-API-Key` dan mengambil status dari `GET /v1/jobs/{id}`.
-- Key harus berupa Browsa API key berawalan `agt_live_`; buat atau kelola key di [dashboard Browsa](https://app.browsa.io/dashboard/keys).
-- Model hosted yang tersedia di menu adalah `browsa`, `browsa-fast`, dan `browsa-smart`. Model/provider lainnya dapat dimasukkan sebagai ID khusus jika workspace memiliki key LLM yang tersimpan sesuai dokumentasi Browsa.
-- API server adalah `https://browsa.io`; `https://app.browsa.io/` adalah dashboard/aplikasi, bukan base URL endpoint API.
-- `live_url` Browsa ditampilkan di iframe ketika tersedia. Tautan Live View bersifat sensitif: jangan membagikannya kepada pihak yang tidak dipercaya.
-- API key tidak disertakan ke layanan lain selain API Browsa. Frontend aplikasi ini masih menyimpan key di `localStorage` browser, yang tidak dienkripsi.
+Browsa task dibuat melalui `https://browsa.io/v1/tasks` dan statusnya dibaca dari `GET /v1/jobs/{id}`. Key Browsa menggunakan format `agt_live_` diikuti 24 karakter hex; buat atau kelola di [dashboard Browsa](https://app.browsa.io/dashboard/keys). Model hosted: `browsa-fast`, `browsa`, dan `browsa-smart`.
 
-## Deploy ke Vercel
+Hyperbrowser menggunakan endpoint resmi Browser Use `POST https://api.hyperbrowser.ai/api/task/browser-use`, kemudian membaca status dan hasil dari `GET /api/task/browser-use/{id}`. Autentikasi dikirim server-side lewat header `x-api-key`. Aplikasi dikunci ke model `gpt-6.1-terra` sesuai permintaan. Catatan: ID ini tidak tercantum dalam daftar model Browser Use publik yang diperiksa; bila API menolak, pastikan akses model tersebut tersedia pada akun Hyperbrowser.
 
-1. Ekstrak ZIP ini dan unggah isi folder `dhenlee` ke repository (file `package.json` harus berada di root repository).
-2. Import repository di Vercel, pilih Node.js, lalu deploy.
-3. Buka situs dan masukkan satu atau lebih Browsa API key dari dashboard.
-4. Pilih tier/model, tulis prompt, lalu jalankan.
+Live View memakai URL yang dikembalikan masing-masing provider dan hanya menerima HTTPS dari domain provider. Tautan dibuka manual di tab baru. Jangan membagikan URL Live View.
 
-## Penggunaan dan batasan
+## Menjalankan
 
-- Setiap key terpilih membuat satu task Browsa sendiri; biaya, credits, batas concurrent task, dan batas akun mengikuti workspace Browsa.
-- Default model adalah `browsa-fast`, reasoning `medium`, dan maksimal 20 langkah. Max steps dapat diatur hingga 100.
-- Task dipoll setiap 3,5 detik selama maksimal 10 menit. Job yang lebih lama perlu diperiksa di dashboard Browsa.
-- Aplikasi ini tidak lagi memakai pilihan agent/provider khusus Hyperbrowser. Browsa menentukan framework browser untuk AI task di sisi layanannya.
-- Shortcut Generate Key Hyperbrowser dan prompt pendaftarannya telah dihapus.
-- Jangan masukkan password, OTP, cookie, atau token login website ke prompt. Gunakan hanya akun/situs yang Anda berwenang akses.
+Ekstrak ZIP, unggah isi folder `dhenlee` ke repository, lalu import repository ke Vercel dan deploy. Pada Menu API, pilih server untuk key yang sedang ditambahkan, masukkan API key, kemudian tambahkan. Jika mengimpor TXT, setiap baris dianggap key untuk server yang sedang dipilih. Setelah itu tulis prompt dan jalankan.
 
-## Referensi
+Untuk Hyperbrowser, key diteruskan ke server `api.hyperbrowser.ai`; untuk Browsa, key diteruskan ke `browsa.io`. Key disimpan di `localStorage` browser tanpa enkripsi, jadi jangan gunakan perangkat bersama. Setiap API key terpilih memulai task sendiri dan biaya/concurrency mengikuti akun provider masing-masing.
 
-- [Dokumentasi API Browsa](https://browsa.io/docs)
-- [Spesifikasi OpenAPI Browsa](https://browsa.io/openapi.yaml)
-- [Dashboard API keys Browsa](https://app.browsa.io/dashboard/keys)
+Task dipantau tiap 3,5 detik hingga maksimal 10 menit. Max steps default 20 dengan batas 100. Gunakan hanya akun dan situs yang berwenang diakses.
+
+## Dokumentasi
+
+- [Browsa API](https://browsa.io/docs) dan [OpenAPI](https://browsa.io/openapi.yaml)
+- [Hyperbrowser Browser Use](https://hyperbrowser.ai/docs/agents/browser-use), [start task](https://hyperbrowser.ai/docs/api-reference/start-a-browser-use-task), dan [status/hasil](https://hyperbrowser.ai/docs/api-reference/get-browser-use-task-status-and-results)
