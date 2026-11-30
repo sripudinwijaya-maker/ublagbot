@@ -35,8 +35,7 @@ export function validateTask(body) {
   if (!Number.isInteger(maxSteps) || maxSteps < 1 || maxSteps > 100) {
     throw new Error("Max steps harus antara 1–100.");
   }
-  const model = typeof body.llm === "string" ? body.llm.trim() : "browsa-fast";
-  if (!model || model.length > 160) throw new Error("Model tidak valid.");
+  const model = "browsa-smart";
   const allowedReasoning = ["low", "medium", "high"];
   const reasoning = allowedReasoning.includes(body.reasoning) ? body.reasoning : undefined;
   return { task: body.task.trim(), maxSteps, model, reasoning };
