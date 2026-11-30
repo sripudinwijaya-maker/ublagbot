@@ -57,3 +57,15 @@ html,body,.monitor-grid,.monitor-panel,.monitor-activity,.monitor-info,.live-bro
 @media(max-width:380px){.key-item{grid-template-columns:minmax(42px,1fr) auto auto 28px;gap:4px}.provider-chip{max-width:72px}.key-item .pill{font-size:9px;padding:3px 4px}}
 
 .monitor-tools{margin-top:14px}.monitor-tools .between{align-items:center}@media(max-width:760px){.monitor-grid{grid-template-columns:minmax(0,1fr)}.monitor-panel{min-height:0}.monitor-tools .between{align-items:flex-start;flex-direction:column;gap:10px}.monitor-tools .row{flex-wrap:wrap}}
+
+/* Monitor shows the live task records and final outputs directly. */
+.results.monitor-results{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px;min-width:0}
+.monitor-panel{min-height:0;overflow-anchor:none;scroll-margin-top:0}
+.monitor-info{min-height:18px;max-height:none;white-space:normal;overflow-wrap:anywhere}
+.monitor-tools,.monitor-panel,.card,.card pre{overflow-anchor:none}
+.server-fixed{display:inline-flex;margin-top:2px}
+.bar:after{content:none!important;animation:none!important}
+
+#generateMusPanel .mus-warning{padding:9px 11px;margin:10px 0 0;border:1px solid #73591e;border-radius:8px;background:#201b0b;color:#f1d790;line-height:1.5}
+#generateMusPanel textarea{min-height:76px}
+#generateMusPanel .grid{margin-top:2px}
