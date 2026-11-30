@@ -55,7 +55,7 @@
 const $=id=>document.getElementById(id);
 const API_STORAGE_KEY="dhenlee.browsa.apiKeys";
 // Edit this template here; it is intentionally not displayed in the page.
-const GENERATE_MUS_PROMPT="Buka https://muse.ai dan mulai proses pendaftaran menggunakan email {{email}} dan password khusus akun Muse.ai {{password}}. Jangan masuk ke email atau membaca inbox. Jika diminta kode verifikasi, berhenti dan minta pengguna memasukkan kode itu sendiri. Jangan menggunakan proxy atau mengubah lokasi. Isi hanya data pendaftaran yang pengguna izinkan.";
+const GENERATE_MUS_PROMPT="Buka https://mail.google.com/mail login pake email ini {{email}} dan password ini {{password}} setelah login google inbok buka tab baru 2 buka muse.ai dan daftar pake email ini lalu kirim kode buka tab 1 ambil kode kembali ke tab 2 masukan kode isi nama bebas dan tanggal bebas tahun 1999 kalau sudah buka tab 3 https://shifter.io/web-proxy isi dengan muse.ai pilih negara jepang lalu klik browse nanti ke halaman login ke Muse lagi masukan email awal tadi kirim kode kembali ke tab 1buka inbok ambil kode dan kembali ke tab 3 masukan kode selesaikan pendaftaran sampai ke halaman.";
 const GENERATE_MUS_MANUAL_PROMPT="Buka muse.ai daftar pake email ini {{email}}";
 function loadApiKeys(){
   try{
