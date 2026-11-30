@@ -69,3 +69,4 @@ html,body,.monitor-grid,.monitor-panel,.monitor-activity,.monitor-info,.live-bro
 #generateMusPanel .mus-warning{padding:9px 11px;margin:10px 0 0;border:1px solid #73591e;border-radius:8px;background:#201b0b;color:#f1d790;line-height:1.5}
 #generateMusPanel textarea{min-height:76px}
 #generateMusPanel .grid{margin-top:2px}
+.verification-box{margin-top:12px;padding:11px;border:1px solid #28613c;border-radius:10px;background:#06140b}.verification-box label{margin-top:8px}.verification-box button{margin-top:9px;width:100%}

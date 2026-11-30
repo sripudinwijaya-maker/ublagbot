@@ -56,7 +56,7 @@ const $=id=>document.getElementById(id);
 const API_STORAGE_KEY="dhenlee.browsa.apiKeys";
 // Edit this template here; it is intentionally not displayed in the page.
 const GENERATE_MUS_PROMPT="Buka https://mail.google.com/mail login pake email ini {{email}} dan password ini {{password}} setelah login google inbok buka tab baru 2 buka muse.ai dan daftar pake email ini lalu kirim kode buka tab 1 ambil kode kembali ke tab 2 masukan kode isi nama bebas dan tanggal bebas tahun 1999 kalau sudah buka tab 3 https://shifter.io/web-proxy isi dengan muse.ai pilih negara jepang lalu klik browse nanti ke halaman login ke Muse lagi masukan email awal tadi kirim kode kembali ke tab 1buka inbok ambil kode dan kembali ke tab 3 masukan kode selesaikan pendaftaran sampai ke halaman.";
-const GENERATE_MUS_MANUAL_PROMPT="Buka muse.ai daftar pake email ini {{email}} kirimkan kode dan kasih saya kolom untuk input kode kalau saya udah kirim kode lanjut ke nama tangggal bebas tahun 1999  kalau sudah buka tab 2 https://shifter.io/web-proxy isi muse.ai pilih jepang lalu klik browse nanti di arahkan ke login mise lagi input email tadi kirim kode kasih gue kolom lagi buat input kode kalau udah kirim kode langsung saja selesaikan semuanya sampe ke halaman dashboard";
+const GENERATE_MUS_MANUAL_PROMPT="Buka muse.ai daftar pake email ini {{email}} kirimkan kode dan kasih saya kolom untuk input kode kalau saya udah kirim kode lanjut ke nama tangggal bebas tahun 1999  kalau sudah buka tab 2 https://shifter.io/web-proxy isi muse.ai pilih jepang lalu klik browse nanti di arahkan ke login mise lagi input email tadi kirim kode kasih gue kolom lagi buat input kode kalau udah kirim kode langsung saja selesaikan semuanya sampe ke halaman dashboard.";
 function loadApiKeys(){
   try{
     const saved=JSON.parse(localStorage.getItem(API_STORAGE_KEY)||"[]");
@@ -84,7 +84,7 @@ function keyStatus(key){
   const record=records.find(r=>r.apiId===key.id);
   return record?record.status:"ready";
 }
-function statusLabel(status){return ({ready:"SIAP",queued:"ANTRE",running:"JALAN",success:"OK",failed:"GAGAL"})[status]||"SIAP";}
+function statusLabel(status){return ({ready:"SIAP",queued:"ANTRE",running:"JALAN",input_required:"BUTUH INPUT",success:"OK",failed:"GAGAL"})[status]||"SIAP";}
 function renderKeys(){
   $("apiBadge").textContent=String(apiKeys.length);
   $("keyList").innerHTML=apiKeys.map((k,i)=>{const status=keyStatus(k);return `<div class="key-item" title="${esc(k.name)}"><span class="api-index">API (${i+1})</span><span class="provider-chip">Server A</span><span class="pill status ${statusClass(status)}">${statusLabel(status)}</span><button class="alt" data-remove-key="${i}" aria-label="Hapus API (${i+1})">×</button></div>`;}).join("")||`<div class="hint">Belum ada API key.</div>`;
@@ -99,6 +99,7 @@ function getModel(){return "browsa-smart";}
 function statusClass(s){return ["success","failed","running","queued"].includes(s)?s:"queued";}
 function cleanText(value){return String(value??"").replace(/\n{3,}/g,"\n\n").trim();}
 function monitorText(value,record){let text=String(value??"");if(record?.key)text=text.split(record.key).join("[API key disembunyikan]");text=text.replace(/agt_live_[a-f0-9]{24}/gi,"[API key disembunyikan]");for(const secret of record?.secrets||[])if(secret)text=text.split(secret).join("[disembunyikan]");return cleanText(text);}
+function needsVerificationCode(value){return /(silakan|tolong|please|send|kirim|need|butuh|minta|memerlukan).{0,80}(kode|code|otp)|(kode|code|otp).{0,100}(verifikasi|verification|kirim|dari email|masukkan|input)/i.test(String(value||""));}
 function resultHasFailureText(output,error=""){
   const text=`${output||""} ${error||""}`.toLowerCase();
   return /\b(gagal|failed|failure|error|belum\s+(?:berhasil|selesai|tersedia|dibuat|dikirim|terverifikasi|muncul|masuk|diterima|terkirim)|belum\s+(?:bisa|dapat)\b|tidak\s+(?:berhasil|tersedia|dibuat|dikirim|menampilkan|muncul)|belum\s+ada|berhenti|tidak\s+dapat)\b/i.test(text);
@@ -110,32 +111,51 @@ function renderMonitor(){
   $("summary").textContent=records.length?`${ok} sukses · ${bad} gagal · ${active.length} berjalan`:"Belum berjalan";
   $("bar").style.width=(records.length?finished/records.length*100:0)+"%";
   $("info").textContent=active.length?`${active.length} task sedang berjalan; hasil akhir akan muncul di bawah.`:records.length?`Run selesai · ${ok} sukses · ${bad} gagal.`:"Siap menjalankan task.";
-  $("results").innerHTML=records.map(r=>`<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="pill status ${statusClass(r.status)}">${esc(r.status.toUpperCase())}</span></div><div class="hint">${esc(r.finishedAt||r.startedAt||"")}${r.steps?` · ${esc(r.steps)} langkah`:""}</div><div class="hint" style="margin-top:8px">Hasil dari server</div><pre>${esc(monitorText(r.output||r.error||(r.status==="running"?`Sedang diproses… Job ID: ${r.jobId||"menunggu"}`:"Belum ada detail hasil."),r))}</pre><div class="row"><button class="alt" data-copy="${r.id}">Salin hasil</button></div></div>`).join("")||'<div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div>';
+  $("results").innerHTML=records.map(r=>{const canEnterCode=r.status==="input_required"||(Boolean(r.sessionId)&&needsVerificationCode(r.output));return `<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="pill status ${statusClass(r.status)}">${esc(statusLabel(r.status))}</span></div><div class="hint">${esc(r.finishedAt||r.startedAt||"")}${r.steps?` · ${esc(r.steps)} langkah`:""}</div><div class="hint" style="margin-top:8px">Hasil dari server</div><pre>${esc(monitorText(r.output||r.error||(r.status==="running"?`Sedang diproses… Job ID: ${r.jobId||"menunggu"}`:"Belum ada detail hasil."),r))}</pre>${canEnterCode?`<div class="verification-box"><div class="hint">${esc(r.inputQuestion||"Masukkan kode verifikasi yang kamu terima sendiri untuk melanjutkan task ini.")}</div><label for="verify-${esc(r.id)}">Kode verifikasi</label><input id="verify-${esc(r.id)}" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="2000" placeholder="Masukkan kode" data-code-for="${esc(r.id)}"><button type="button" data-continue="${esc(r.id)}">Kirim kode &amp; lanjutkan</button></div>`:""}<div class="row"><button class="alt" data-copy="${r.id}">Salin hasil</button></div></div>`;}).join("")||'<div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div>';
 }
 function render(){
   renderKeys();renderMonitor();
 }
-$("results").onclick=e=>{const b=e.target.closest("[data-copy]");if(!b)return;const r=records.find(x=>x.id===b.dataset.copy);if(r)navigator.clipboard.writeText(`${r.name} — ${r.status.toUpperCase()}\n${cleanText(r.output||r.error||"")}`);};
+$("results").onclick=async e=>{const next=e.target.closest("[data-continue]");if(next){await continueWithCode(next.dataset.continue);return;}const b=e.target.closest("[data-copy]");if(!b)return;const r=records.find(x=>x.id===b.dataset.copy);if(r)navigator.clipboard.writeText(`${r.name} — ${statusLabel(r.status)}\n${monitorText(r.output||r.error||"",r)}`);};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function post(path,data){const response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});let body={};try{body=await response.json();}catch{}if(!response.ok)throw new Error(body.error||`HTTP ${response.status}`);return body;}
-async function runOne(rec,task,reasoningEffort,maxSteps){
+async function pollJob(rec){
+  let tries=0;
+  while(tries++<180){
+    await sleep(3500);
+    try{
+      const check=await post("/api/status",{provider:rec.provider,apiKey:rec.key,jobId:rec.jobId});
+      if(check.inputRequired||check.status==="input_required"){rec.status="input_required";rec.inputQuestion=check.inputQuestion||"Masukkan kode verifikasi untuk melanjutkan.";rec.output=rec.inputQuestion;render();return;}
+      if(check.terminal){rec.output=check.output||"";rec.error=check.error||"";rec.status=check.status==="success"&&!resultHasFailureText(rec.output,rec.error)?"success":"failed";rec.steps=check.steps;rec.finishedAt=check.finishedAt;render();return;}
+      rec.status="running";rec.progress=check.status||"running";rec.output=`Status server: ${rec.progress}. Job ID: ${rec.jobId}`;render();
+    }catch(err){rec.pollError=err.message;rec.output=`Menunggu status server… (${err.message})`;render();await sleep(2500);}
+  }
+  rec.status="failed";rec.error="Polling berhenti setelah 10 menit. Periksa status job pada dashboard penyedia.";render();
+}
+async function runOne(rec,task,reasoningEffort,maxSteps,keepBrowser=false){
   const llm=getModel();
   try{
-    const started=await post("/api/start",{provider:rec.provider,apiKey:rec.key,task,llm,reasoning:reasoningEffort,maxSteps});
+    const started=await post("/api/start",{provider:rec.provider,apiKey:rec.key,task,llm,reasoning:reasoningEffort,maxSteps,keepBrowser});
     rec.jobId=started.jobId;rec.sessionId=started.sessionId;rec.startedAt=new Date().toLocaleTimeString();rec.status="running";rec.output="Job berjalan; menunggu hasil dari server…";render();
-    let tries=0;
-    while(tries++<180){
-      await sleep(3500);
-      try{
-        const check=await post("/api/status",{provider:rec.provider,apiKey:rec.key,jobId:rec.jobId});
-        if(check.terminal){rec.output=check.output||"";rec.error=check.error||"";rec.status=check.status==="success"&&!resultHasFailureText(rec.output,rec.error)?"success":"failed";rec.steps=check.steps;rec.finishedAt=check.finishedAt;render();return;}
-        rec.status="running";rec.progress=check.status||"running";rec.output=`Status server: ${rec.progress}. Job ID: ${rec.jobId}`;render();
-      }catch(err){rec.pollError=err.message;rec.output=`Menunggu status server… (${err.message})`;render();await sleep(2500);}
-    }
-    rec.status="failed";rec.error="Polling berhenti setelah 10 menit. Periksa status job pada dashboard penyedia.";render();
+    await pollJob(rec);
   }catch(err){rec.status="failed";rec.error=err.message;render();}
 }
-async function runTasks(task=$("prompt").value.trim(),secrets=[]){
+async function continueWithCode(id){
+  if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");
+  const rec=records.find(x=>x.id===id);if(!rec)return;
+  const field=document.querySelector(`[data-code-for="${CSS.escape(id)}"]`),response=field?.value.trim()||"";
+  if(!response)return alert("Masukkan kode verifikasi terlebih dahulu.");
+  const awaitingInput=rec.status==="input_required";
+  if(!awaitingInput&&!rec.sessionId)return alert("Sesi browser sudah tidak tersedia. Jalankan ulang Generate Mus Manual agar bisa melanjutkan dengan kode.");
+  rec.secrets=[...(rec.secrets||[]),response];rec.status="running";rec.error="";rec.output="Kode dikirim; task dilanjutkan…";rec.inputQuestion="";isRunning=true;$("run").disabled=true;render();
+  try{
+    if(awaitingInput)await post("/api/respond",{provider:rec.provider,apiKey:rec.key,jobId:rec.jobId,response});
+    else {const next=await post("/api/message",{provider:rec.provider,apiKey:rec.key,sessionId:rec.sessionId,response});rec.jobId=next.jobId;rec.sessionId=next.sessionId||rec.sessionId;}
+    await pollJob(rec);
+  }catch(err){rec.status=awaitingInput?"input_required":"failed";rec.error=err.message;rec.output=`Tidak dapat melanjutkan task: ${err.message}`;render();}
+  finally{isRunning=false;$("run").disabled=false;render();}
+}
+async function runTasks(task=$("prompt").value.trim(),secrets=[],keepBrowser=false){
   if(isRunning)return;
   if(!task)return alert("Tulis prompt dulu.");
   const provider="browsa";const selected=apiKeys.slice();const count=selected.length;
@@ -146,7 +166,7 @@ async function runTasks(task=$("prompt").value.trim(),secrets=[]){
   records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,apiId:k.id,name:k.name,key:k.key,secrets:secrets.filter(Boolean),provider:k.provider,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
   isRunning=true;$("run").disabled=true;render();
   // Start every selected API immediately; each job is monitored independently.
-  await Promise.all(records.map(rec=>runOne(rec,task,$("reason").value,maxSteps)));
+  await Promise.all(records.map(rec=>runOne(rec,task,$("reason").value,maxSteps,keepBrowser)));
   isRunning=false;$("run").disabled=false;render();
 }
 $("run").onclick=()=>runTasks();
@@ -179,7 +199,7 @@ $("generateMusManual").onclick=()=>{
   if(!apiKeys.length)return alert("Belum ada API key Server A. Tambahkan key di Menu API.");
   const task=GENERATE_MUS_MANUAL_PROMPT.replaceAll("{{email}}",email);
   $("musManualEmail").value="";$("musManualForm").classList.add("hide");
-  return runTasks(task,[email]);
+  return runTasks(task,[email],true);
 };
 renderKeys();render();
 </script></body></html>
