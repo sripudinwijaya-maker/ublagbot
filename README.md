@@ -4,7 +4,7 @@ Aplikasi Vercel ini menjalankan prompt melalui satu atau lebih API key Server A.
 
 ## Server dan model
 
-Task dimulai melalui `POST https://browsa.io/v1/tasks` dan dipantau melalui `GET /v1/jobs/{id}`. API key harus berformat `agt_live_` diikuti 24 karakter hex. Kelola key melalui [dashboard Browsa](https://app.browsa.io/dashboard/keys). Model yang tersedia: `browsa-fast`, `browsa`, dan `browsa-smart`.
+Task dimulai melalui `POST https://browsa.io/v1/tasks` dan dipantau melalui `GET /v1/jobs/{id}`. API key harus berformat `agt_live_` diikuti 24 karakter hex. Kelola key melalui [dashboard Browsa](https://app.browsa.io/dashboard/keys). Model aplikasi dikunci ke `browsa-smart` (Browsa Smart).
 
 ## Menjalankan
 
