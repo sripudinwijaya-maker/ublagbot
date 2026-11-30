@@ -13,6 +13,9 @@ export default async function handler(req, res) {
     }
     const job = await providerRequest(provider, apiKey, `/v1/jobs/${encodeURIComponent(jobId)}`);
     const status = String(job.status || "unknown").toLowerCase();
+    if (status === "input_required") {
+      return send(res, 200, { ok: true, terminal: false, inputRequired: true, status, inputQuestion: job.input_question || "Server meminta input. Masukkan kode verifikasi untuk melanjutkan." });
+    }
     if (!TERMINAL.has(status)) return send(res, 200, { ok: true, terminal: false, status });
     const output = job.result?.final_result ?? job.result?.structured_output ?? job.result?.answer ?? null;
     const error = status === "completed" ? null : (job.error?.message || job.error || job.error_message || job.error_code || `Job ${status} di Server A.`);
