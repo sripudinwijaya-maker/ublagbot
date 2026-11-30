@@ -98,6 +98,7 @@ $("file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const prov
 function getModel(){return "browsa-smart";}
 function statusClass(s){return ["success","failed","running","queued"].includes(s)?s:"queued";}
 function cleanText(value){return String(value??"").replace(/\n{3,}/g,"\n\n").trim();}
+function monitorText(value,record){let text=String(value??"");if(record?.key)text=text.split(record.key).join("[API key disembunyikan]");text=text.replace(/agt_live_[a-f0-9]{24}/gi,"[API key disembunyikan]");for(const secret of record?.secrets||[])if(secret)text=text.split(secret).join("[disembunyikan]");return cleanText(text);}
 function resultHasFailureText(output,error=""){
   const text=`${output||""} ${error||""}`.toLowerCase();
   return /\b(gagal|failed|failure|error|belum\s+(?:berhasil|selesai|tersedia|dibuat|dikirim|terverifikasi|muncul|masuk|diterima|terkirim)|belum\s+(?:bisa|dapat)\b|tidak\s+(?:berhasil|tersedia|dibuat|dikirim|menampilkan|muncul)|belum\s+ada|berhenti|tidak\s+dapat)\b/i.test(text);
@@ -109,7 +110,7 @@ function renderMonitor(){
   $("summary").textContent=records.length?`${ok} sukses · ${bad} gagal · ${active.length} berjalan`:"Belum berjalan";
   $("bar").style.width=(records.length?finished/records.length*100:0)+"%";
   $("info").textContent=active.length?`${active.length} task sedang berjalan; hasil akhir akan muncul di bawah.`:records.length?`Run selesai · ${ok} sukses · ${bad} gagal.`:"Siap menjalankan task.";
-  $("results").innerHTML=records.map(r=>`<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="pill status ${statusClass(r.status)}">${esc(r.status.toUpperCase())}</span></div><div class="hint">${esc(r.finishedAt||r.startedAt||"")}${r.steps?` · ${esc(r.steps)} langkah`:""}</div><pre>${esc(cleanText(r.output||r.error||(r.status==="running"?`Sedang diproses… Job ID: ${r.jobId||"menunggu"}`:"Belum ada detail hasil.")))}</pre><div class="row"><button class="alt" data-copy="${r.id}">Salin hasil</button></div></div>`).join("")||'<div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div>';
+  $("results").innerHTML=records.map(r=>`<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="pill status ${statusClass(r.status)}">${esc(r.status.toUpperCase())}</span></div><div class="hint">${esc(r.finishedAt||r.startedAt||"")}${r.steps?` · ${esc(r.steps)} langkah`:""}</div><div class="hint" style="margin-top:8px">Perintah yang dikirim</div><pre>${esc(monitorText(r.task,r)||"(tidak ada perintah)")}</pre><div class="hint">Hasil dari server</div><pre>${esc(monitorText(r.output||r.error||(r.status==="running"?`Sedang diproses… Job ID: ${r.jobId||"menunggu"}`:"Belum ada detail hasil."),r))}</pre><div class="row"><button class="alt" data-copy="${r.id}">Salin hasil</button></div></div>`).join("")||'<div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div>';
 }
 function render(){
   renderKeys();renderMonitor();
@@ -134,7 +135,7 @@ async function runOne(rec,task,reasoningEffort,maxSteps){
     rec.status="failed";rec.error="Polling berhenti setelah 10 menit. Periksa status job pada dashboard penyedia.";render();
   }catch(err){rec.status="failed";rec.error=err.message;render();}
 }
-async function runTasks(task=$("prompt").value.trim()){
+async function runTasks(task=$("prompt").value.trim(),secrets=[]){
   if(isRunning)return;
   if(!task)return alert("Tulis prompt dulu.");
   const provider="browsa";const selected=apiKeys.slice();const count=selected.length;
@@ -142,7 +143,7 @@ async function runTasks(task=$("prompt").value.trim()){
   const maxSteps=Number($("steps").value);
   if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>100)return alert("Max steps harus 1–100.");
   const chosen=selected.slice();
-  records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,apiId:k.id,name:k.name,key:k.key,provider:k.provider,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
+  records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,apiId:k.id,name:k.name,key:k.key,secrets:secrets.filter(Boolean),task,provider:k.provider,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
   isRunning=true;$("run").disabled=true;render();
   // Start every selected API immediately; each job is monitored independently.
   await Promise.all(records.map(rec=>runOne(rec,task,$("reason").value,maxSteps)));
@@ -169,7 +170,7 @@ $("generateMus").onclick=()=>{
   const task=template.replaceAll("{{email}}",email).replaceAll("{{password}}",password);
   if(!apiKeys.length)return alert("Belum ada API key Server A. Tambahkan key di Menu API.");
   $("musEmail").value="";$("musPassword").value="";$("musForm").classList.add("hide");
-  return runTasks(task);
+  return runTasks(task,[email,password]);
 };
 $("generateMusManual").onclick=()=>{
   if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");
@@ -178,7 +179,7 @@ $("generateMusManual").onclick=()=>{
   if(!apiKeys.length)return alert("Belum ada API key Server A. Tambahkan key di Menu API.");
   const task=GENERATE_MUS_MANUAL_PROMPT.replaceAll("{{email}}",email);
   $("musManualEmail").value="";$("musManualForm").classList.add("hide");
-  return runTasks(task);
+  return runTasks(task,[email]);
 };
 renderKeys();render();
 </script></body></html>
