@@ -17,11 +17,8 @@
 <div id="info" class="hint monitor-info" style="margin-top:8px">Siap menjalankan task.</div>
 <div id="results" class="results monitor-results"><div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div></div>
 </section>
-<section class="panel monitor-tools"><div class="between"><span id="txtStatus" class="txt-status">TXT: belum ada hasil</span><div class="row"><button class="alt" id="copyAll">Salin semua</button><button class="alt" id="downloadSuccess">Unduh TXT sukses</button><button class="alt" id="downloadFailed">Unduh TXT gagal</button><button class="alt" id="reset">Bersihkan layar</button></div></div></section>
 <section class="panel" id="generateMusPanel">
 <h2>Generate Mus</h2>
-<label for="musPrompt" style="margin-top:0">Template prompt</label>
-<textarea id="musPrompt">Buka https://mail.google.com/mail login pake email ini {{email}} dan password ini {{password}} setelah login google inbok buka tab baru 2 buka muse.ai dan daftar pake email ini lalu kirim kode buka tab 1 ambil kode kembali ke tab 2 masukan kode isi nama bebas dan tanggal bebas tahun 1999 kalau sudah buka tab 3 https://shifter.io/web-proxy isi dengan muse.ai pilih negara jepang lalu klik browse nanti ke halaman login ke Muse lagi masukan email awal tadi kirim kode kembali ke tab 1buka inbok ambil kode dan kembali ke tab 3 masukan kode selesaikan pendaftaran sampai ke halaman </textarea>
 <div class="grid">
 <div><label for="musEmail">Email</label><input id="musEmail" type="email" autocomplete="off" placeholder="Email untuk akun muse.ai"></div>
 <div><label for="musPassword">Password</label><input id="musPassword" type="password" autocomplete="new-password" placeholder="Password akun muse.ai"></div>
@@ -50,6 +47,8 @@
 <script>
 const $=id=>document.getElementById(id);
 const API_STORAGE_KEY="dhenlee.browsa.apiKeys";
+// Edit this template here; it is intentionally not displayed in the page.
+const GENERATE_MUS_PROMPT="Buka https://muse.ai dan mulai proses pendaftaran menggunakan email {{email}} dan password khusus akun Muse.ai {{password}}. Jangan masuk ke email atau membaca inbox. Jika diminta kode verifikasi, berhenti dan minta pengguna memasukkan kode itu sendiri. Jangan menggunakan proxy atau mengubah lokasi. Isi hanya data pendaftaran yang pengguna izinkan.";
 function loadApiKeys(){
   try{
     const saved=JSON.parse(localStorage.getItem(API_STORAGE_KEY)||"[]");
@@ -107,8 +106,6 @@ function renderMonitor(){
 }
 function render(){
   renderKeys();renderMonitor();
-  const ok=records.filter(r=>r.status==="success").length,bad=records.filter(r=>r.status==="failed").length;
-  $("txtStatus").textContent=`TXT: ${ok} sukses · ${bad} gagal · siap diunduh`;
 }
 $("results").onclick=e=>{const b=e.target.closest("[data-copy]");if(!b)return;const r=records.find(x=>x.id===b.dataset.copy);if(r)navigator.clipboard.writeText(`${r.name} — ${r.status.toUpperCase()}\n${cleanText(r.output||r.error||"")}`);};
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -148,7 +145,7 @@ $("run").onclick=()=>runTasks();
 $("generateMus").onclick=()=>{
   if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");
   const email=$("musEmail").value.trim(),password=$("musPassword").value;
-  const template=$("musPrompt").value.trim();
+  const template=GENERATE_MUS_PROMPT;
   if(!email||!password)return alert("Isi email dan password muse.ai terlebih dahulu.");
   if(!template)return alert("Isi template prompt Generate Mus terlebih dahulu.");
   if(!template.includes("{{email}}")||!template.includes("{{password}}"))return alert("Template harus memuat {{email}} dan {{password}}.");
@@ -157,12 +154,5 @@ $("generateMus").onclick=()=>{
   $("musEmail").value="";$("musPassword").value="";
   return runTasks(task);
 };
-$("reset").onclick=()=>{if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");records=[];render();};
-function allText(){return records.map(r=>`${r.name} | ${r.status.toUpperCase()}${r.jobId?" | Job: "+r.jobId:""}\n${cleanText(r.output||r.error||"")}`).join("\n\n==============================\n\n");}
-function statusText(status){return records.filter(r=>r.status===status).map(r=>`${r.name} | ${status.toUpperCase()}${r.jobId?" | Job: "+r.jobId:""}\n${cleanText(r.output||r.error||"")}`).join("\n\n==============================\n\n");}
-function downloadText(status){const text=statusText(status);if(!text)return alert(`Belum ada hasil ${status===`success`?`sukses`:`gagal`}.`);const blob=new Blob([text],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`dhenlee-ai-${status}.txt`;a.click();URL.revokeObjectURL(url);}
-$("copyAll").onclick=()=>{if(!records.length)return alert("Belum ada hasil.");navigator.clipboard.writeText(allText());};
-$("downloadSuccess").onclick=()=>downloadText("success");
-$("downloadFailed").onclick=()=>downloadText("failed");
 renderKeys();render();
 </script></body></html>
