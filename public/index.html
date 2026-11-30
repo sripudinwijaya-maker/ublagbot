@@ -8,7 +8,7 @@
 
 <section class="panel compact">
 <div><label>Server untuk Run</label><div class="tag server-fixed">Server A · Browsa</div></div>
-<div style="margin-top:10px"><label>Model</label><select id="model"><option value="browsa-fast" selected>Browsa Fast</option><option value="browsa">Browsa</option><option value="browsa-smart">Browsa Smart</option><option value="custom">Model ID sendiri…</option></select><input id="customModel" class="hide" style="margin-top:7px" placeholder="Model ID sendiri"></div>
+<div style="margin-top:10px"><label>Model</label><select id="model"><option value="browsa-smart" selected>Browsa Smart</option></select></div>
 <select id="reason" hidden><option>low</option><option selected>medium</option><option>high</option></select><input id="steps" type="hidden" value="20">
 </section>
 <section class="panel monitor-panel" id="monitorPanel">
@@ -18,13 +18,20 @@
 <div id="results" class="results monitor-results"><div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div></div>
 </section>
 <section class="panel" id="generateMusPanel">
-<h2>Generate Mus</h2>
-<div class="grid">
-<div><label for="musEmail">Email</label><input id="musEmail" type="email" autocomplete="off" placeholder="Email untuk akun muse.ai"></div>
-<div><label for="musPassword">Password</label><input id="musPassword" type="password" autocomplete="new-password" placeholder="Password akun muse.ai"></div>
+<div class="row"><button id="generateMusOpen" type="button">Generate Mus</button><button id="generateMusManualOpen" type="button" class="alt">Generate Mus Manual</button></div>
+<div id="musForm" class="hide">
+<div class="grid" style="margin-top:10px">
+<div><label for="musEmail">Email</label><input id="musEmail" type="email" autocomplete="off" placeholder="Email"></div>
+<div><label for="musPassword">Password</label><input id="musPassword" type="password" autocomplete="new-password" placeholder="Password"></div>
 </div>
-<p class="hint mus-warning">Email dan password akan dimasukkan ke prompt yang dikirim ke Server A dan muse.ai. Gunakan kredensial khusus untuk akun ini; nilainya tidak disimpan di browser.</p>
-<div class="row actions" style="margin-top:10px"><button id="generateMus">Jalankan Generate Mus</button></div>
+<p class="hint mus-warning">Email dan password akan dikirim sebagai bagian prompt ke Server A dan muse.ai. Gunakan password khusus akun ini; nilainya tidak disimpan di browser.</p>
+<div class="row actions" style="margin-top:10px"><button id="generateMus" type="button">Jalankan</button></div>
+</div>
+<div id="musManualForm" class="hide">
+<div style="margin-top:10px"><label for="musManualEmail">Email</label><input id="musManualEmail" type="email" autocomplete="off" placeholder="Email"></div>
+<p class="hint mus-warning">Password dan kode verifikasi kamu isi sendiri di situs. Aplikasi tidak meminta atau menyimpan keduanya.</p>
+<div class="row actions" style="margin-top:10px"><button id="generateMusManual" type="button">Jalankan Manual</button></div>
+</div>
 </section>
 <section class="panel">
 <label for="prompt" style="margin-top:0">Prompt biasa</label>
@@ -49,6 +56,7 @@ const $=id=>document.getElementById(id);
 const API_STORAGE_KEY="dhenlee.browsa.apiKeys";
 // Edit this template here; it is intentionally not displayed in the page.
 const GENERATE_MUS_PROMPT="Buka https://muse.ai dan mulai proses pendaftaran menggunakan email {{email}} dan password khusus akun Muse.ai {{password}}. Jangan masuk ke email atau membaca inbox. Jika diminta kode verifikasi, berhenti dan minta pengguna memasukkan kode itu sendiri. Jangan menggunakan proxy atau mengubah lokasi. Isi hanya data pendaftaran yang pengguna izinkan.";
+const GENERATE_MUS_MANUAL_PROMPT="Buka muse.ai daftar pake email ini {{email}}";
 function loadApiKeys(){
   try{
     const saved=JSON.parse(localStorage.getItem(API_STORAGE_KEY)||"[]");
@@ -87,8 +95,7 @@ $("clear").onclick=()=>{if(isRunning)return alert("Tunggu task selesai dulu.");a
 $("keyList").onclick=e=>{const b=e.target.closest("[data-remove-key]");if(!b||isRunning)return;apiKeys.splice(Number(b.dataset.removeKey),1);persistApiKeys();renderKeys();};
 $("file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const provider="browsa";const lines=(await f.text()).split(/\r?\n/).map(s=>s.trim()).filter(validApiKey);for(const key of lines){if(apiKeys.length>=100)break;apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:`Imported ${apiKeys.length+1}`,key,provider,selected:true});}persistApiKeys();renderKeys();e.target.value="";};
 
-$("model").onchange=()=>{$("customModel").classList.toggle("hide",$("model").value!=="custom");};
-function getModel(){const selected=$("model").value;return selected==="custom"?$("customModel").value.trim():["browsa-fast","browsa","browsa-smart"].includes(selected)?selected:"browsa-fast";}
+function getModel(){return "browsa-smart";}
 function statusClass(s){return ["success","failed","running","queued"].includes(s)?s:"queued";}
 function cleanText(value){return String(value??"").replace(/\n{3,}/g,"\n\n").trim();}
 function resultHasFailureText(output,error=""){
@@ -133,7 +140,7 @@ async function runTasks(task=$("prompt").value.trim()){
   const provider="browsa";const selected=apiKeys.slice();const count=selected.length;
   if(!count)return alert("Belum ada API key Server A. Tambahkan key di Menu API.");
   const maxSteps=Number($("steps").value);
-  if($("model").value==="custom"&&!$("customModel").value.trim())return alert("Isi model ID dulu.");if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>100)return alert("Max steps harus 1–100.");
+  if(!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>100)return alert("Max steps harus 1–100.");
   const chosen=selected.slice();
   records=chosen.map((k,i)=>({id:`${Date.now()}-${i}`,apiId:k.id,name:k.name,key:k.key,provider:k.provider,status:"queued",output:"Menunggu giliran...",startedAt:""}));lastOutcome="";lastOutcomeAt=0;
   isRunning=true;$("run").disabled=true;render();
@@ -142,6 +149,16 @@ async function runTasks(task=$("prompt").value.trim()){
   isRunning=false;$("run").disabled=false;render();
 }
 $("run").onclick=()=>runTasks();
+$("generateMusOpen").onclick=()=>{
+  $("musManualForm").classList.add("hide");
+  const form=$("musForm");form.classList.toggle("hide");
+  if(!form.classList.contains("hide"))$("musEmail").focus();
+};
+$("generateMusManualOpen").onclick=()=>{
+  $("musForm").classList.add("hide");
+  const form=$("musManualForm");form.classList.toggle("hide");
+  if(!form.classList.contains("hide"))$("musManualEmail").focus();
+};
 $("generateMus").onclick=()=>{
   if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");
   const email=$("musEmail").value.trim(),password=$("musPassword").value;
@@ -151,7 +168,16 @@ $("generateMus").onclick=()=>{
   if(!template.includes("{{email}}")||!template.includes("{{password}}"))return alert("Template harus memuat {{email}} dan {{password}}.");
   const task=template.replaceAll("{{email}}",email).replaceAll("{{password}}",password);
   if(!apiKeys.length)return alert("Belum ada API key Server A. Tambahkan key di Menu API.");
-  $("musEmail").value="";$("musPassword").value="";
+  $("musEmail").value="";$("musPassword").value="";$("musForm").classList.add("hide");
+  return runTasks(task);
+};
+$("generateMusManual").onclick=()=>{
+  if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");
+  const email=$("musManualEmail").value.trim();
+  if(!email)return alert("Isi email terlebih dahulu.");
+  if(!apiKeys.length)return alert("Belum ada API key Server A. Tambahkan key di Menu API.");
+  const task=GENERATE_MUS_MANUAL_PROMPT.replaceAll("{{email}}",email);
+  $("musManualEmail").value="";$("musManualForm").classList.add("hide");
   return runTasks(task);
 };
 renderKeys();render();
