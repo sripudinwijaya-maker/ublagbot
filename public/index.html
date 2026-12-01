@@ -4,15 +4,15 @@
 <meta name="theme-color" content="#090e18"><title>DhenLee AI Multi Runner</title>
 <link rel="stylesheet" href="/style.css"></head>
 <body><main>
-<header class="head"><div><div class="logo tool-title">MULTI BROWSER RUNNER</div><div class="muted">AI browser task runner</div></div><span class="tag">Cloud Browser API</span></header>
+<header class="head"><div><div class="logo tool-title">MULTI TASK RUNNER</div><div class="muted">Task runner</div></div></header>
 
 <section class="panel compact">
-<div><label>Server untuk Run</label><div class="tag server-fixed">Server A · Browsa</div></div>
-<div style="margin-top:10px"><label>Model</label><select id="model"><option value="browsa-smart" selected>Browsa Smart</option></select></div>
+<div><label>Runner</label><div class="tag server-fixed">Aktif</div></div>
+<div style="margin-top:10px"><label>Model</label><select id="model"><option value="browsa-smart" selected>Standard</option></select></div>
 <select id="reason" hidden><option>low</option><option selected>medium</option><option>high</option></select><input id="steps" type="hidden" value="20">
 </section>
 <section class="panel monitor-panel" id="monitorPanel">
-<div class="between"><h2 style="margin:0">Monitor Server A</h2><span id="summary" class="tag">Belum berjalan</span></div>
+<div class="between"><h2 style="margin:0">Monitor</h2><span id="summary" class="tag">Belum berjalan</span></div>
 <div class="progress"><div id="bar" class="bar"></div></div>
 <div id="info" class="hint monitor-info" style="margin-top:8px">Siap menjalankan task.</div>
 <div id="results" class="results monitor-results"><div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div></div>
@@ -42,7 +42,7 @@
 <h2>Menu API</h2>
 <div class="grid">
 <div><label>Nama (opsional)</label><input id="apiName" placeholder="Misalnya: Akun utama"></div>
-<div><label>Server A API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Tempel Browsa API key agt_live_…"></div>
+<div><label>API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Tempel API key agt_live_…"></div>
 </div>
 <div class="row" style="margin-top:10px"><button id="add">+ Tambah API</button><button class="alt" id="clear">Hapus semua API key</button></div>
 <label>Atau upload TXT — satu API key per baris</label><input id="file" type="file" accept=".txt,text/plain">
@@ -56,7 +56,7 @@ const $=id=>document.getElementById(id);
 const API_STORAGE_KEY="dhenlee.browsa.apiKeys";
 // Edit this template here; it is intentionally not displayed in the page.
 const GENERATE_MUS_PROMPT="Buka https://mail.google.com/mail login pake email ini {{email}} dan password ini {{password}} setelah login google inbok buka tab baru 2 buka muse.ai dan daftar pake email ini lalu kirim kode buka tab 1 ambil kode kembali ke tab 2 masukan kode isi nama bebas dan tanggal bebas tahun 1999 kalau sudah buka tab 3 https://shifter.io/web-proxy isi dengan muse.ai pilih negara jepang lalu klik browse nanti ke halaman login ke Muse lagi masukan email awal tadi kirim kode kembali ke tab 1buka inbok ambil kode dan kembali ke tab 3 masukan kode selesaikan pendaftaran sampai ke halaman kalau eror dari FB soryy something went wrong klik go back lanjutkan persetujuan nanti klik continue kalau sudah buka tab baru https://muse.ai/access/disclosure kalau sudah ke dasbor klik garis 2 di bawah pojok pilih pengaturan klik umum masukan kode referral kasih saya kolom supaya bisa kirim kode refferal nya lalu lanjutkan.";
-const GENERATE_MUS_MANUAL_PROMPT="Buka muse.ai daftar pake email ini {{email}} kirimkan kode dan kasih saya kolom untuk input kode kalau saya udah kirim kode lanjut ke nama tangggal bebas tahun 1999  kalau sudah buka tab 2 https://shifter.io/web-proxy isi muse.ai pilih jepang lalu klik browse nanti di arahkan ke login mise lagi input email tadi kirim kode kasih gue kolom lagi buat input kode kalau udah kirim kode langsung saja selesaikan semuanya kalau ada persetujuan lanjutkan saja sampe ke halaman dashboard kalau gagal eror tulisan soryy something went wrong nah cari Go back lalu klik kalu udah ada persetujuan klik continue nanti ke dasbor klik garis 2 di bawah pojok klik pengaturan pilih umum pilih masukan kode refferal dan kasih gue kolom supaya bisa input kdoe refferal nyah lalu lanjutkan.";
+const GENERATE_MUS_MANUAL_PROMPT="Buka muse.ai daftar pake email ini {{email}} kirimkan kode dan kasih saya kolom untuk input kode kalau saya udah kirim kode lanjut ke nama tangggal bebas tahun 1999  kalau sudah buka tab 2 https://shifter.io/web-proxy isi muse.ai pilih jepang lalu klik browse nanti di arahkan ke login mise lagi input email tadi kirim kode kasih gue kolom lagi buat input kode ambil kodenya lalu masukan kodenya kalau gagal ulang selesaikan semuanya kalau ada persetujuan lanjutkan saja sampe ke halaman dashboard kalau gagal eror tulisan soryy something went wrong nah cari Go back lalu klik kalu udah ada persetujuan klik continue nanti ke dasbor klik garis 2 di bawah pojok klik pengaturan pilih umum pilih masukan kode refferal dan kasih gue kolom supaya bisa input kdoe refferal nyah lalu lanjutkan.";
 function loadApiKeys(){
   try{
     const saved=JSON.parse(localStorage.getItem(API_STORAGE_KEY)||"[]");
@@ -84,13 +84,13 @@ function keyStatus(key){
   const record=records.find(r=>r.apiId===key.id);
   return record?record.status:"ready";
 }
-function statusLabel(status){return ({ready:"SIAP",queued:"ANTRE",running:"JALAN",input_required:"BUTUH INPUT",success:"OK",failed:"GAGAL"})[status]||"SIAP";}
+function statusLabel(status){return ({ready:"SIAP",queued:"BERJALAN",running:"BERJALAN",input_required:"MASUKKAN KODE",success:"SUKSES",failed:"GAGAL"})[status]||"SIAP";}
 function renderKeys(){
   $("apiBadge").textContent=String(apiKeys.length);
   $("keyList").innerHTML=apiKeys.map((k,i)=>{const status=keyStatus(k);return `<div class="key-item" title="${esc(k.name)}"><span class="api-index">API (${i+1})</span><span class="provider-chip">Server A</span><span class="pill status ${statusClass(status)}">${statusLabel(status)}</span><button class="alt" data-remove-key="${i}" aria-label="Hapus API (${i+1})">×</button></div>`;}).join("")||`<div class="hint">Belum ada API key.</div>`;
 }
 function validApiKey(key){return /^agt_live_[a-f0-9]{24}$/i.test(key);}
-$("add").onclick=()=>{const key=$("apiKey").value.trim(),provider="browsa";if(!validApiKey(key))return alert("Masukkan Browsa API key valid dengan format agt_live_…");if(apiKeys.length>=100)return alert("Maksimal 100 API key.");apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:$("apiName").value.trim()||`Akun API ${apiKeys.length+1}`,key,provider,selected:true});persistApiKeys();$("apiName").value="";$("apiKey").value="";renderKeys();};
+$("add").onclick=()=>{const key=$("apiKey").value.trim(),provider="browsa";if(!validApiKey(key))return alert("Masukkan API key yang valid dengan format agt_live_…");if(apiKeys.length>=100)return alert("Maksimal 100 API key.");apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:$("apiName").value.trim()||`Akun API ${apiKeys.length+1}`,key,provider,selected:true});persistApiKeys();$("apiName").value="";$("apiKey").value="";renderKeys();};
 $("clear").onclick=()=>{if(isRunning)return alert("Tunggu task selesai dulu.");apiKeys=[];persistApiKeys();renderKeys();};
 $("keyList").onclick=e=>{const b=e.target.closest("[data-remove-key]");if(!b||isRunning)return;apiKeys.splice(Number(b.dataset.removeKey),1);persistApiKeys();renderKeys();};
 $("file").onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const provider="browsa";const lines=(await f.text()).split(/\r?\n/).map(s=>s.trim()).filter(validApiKey);for(const key of lines){if(apiKeys.length>=100)break;apiKeys.push({id:`api-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,name:`Imported ${apiKeys.length+1}`,key,provider,selected:true});}persistApiKeys();renderKeys();e.target.value="";};
@@ -108,10 +108,10 @@ function renderMonitor(){
   const active=records.filter(r=>r.status==="running"||r.status==="queued");
   const finished=records.filter(r=>r.status==="success"||r.status==="failed").length;
   const ok=records.filter(r=>r.status==="success").length,bad=records.filter(r=>r.status==="failed").length;
-  $("summary").textContent=records.length?`${ok} sukses · ${bad} gagal · ${active.length} berjalan`:"Belum berjalan";
+  $("summary").textContent=records.length?`${ok} SUKSES · ${bad} GAGAL · ${active.length} BERJALAN`:"SIAP";
   $("bar").style.width=(records.length?finished/records.length*100:0)+"%";
-  $("info").textContent=active.length?`${active.length} task sedang berjalan; hasil akhir akan muncul di bawah.`:records.length?`Run selesai · ${ok} sukses · ${bad} gagal.`:"Siap menjalankan task.";
-  $("results").innerHTML=records.map(r=>{const canEnterCode=r.status==="input_required"||(Boolean(r.sessionId)&&needsVerificationCode(r.output));return `<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="pill status ${statusClass(r.status)}">${esc(statusLabel(r.status))}</span></div><div class="hint">${esc(r.finishedAt||r.startedAt||"")}${r.steps?` · ${esc(r.steps)} langkah`:""}</div><div class="hint" style="margin-top:8px">Hasil dari server</div><pre>${esc(monitorText(r.output||r.error||(r.status==="running"?`Sedang diproses… Job ID: ${r.jobId||"menunggu"}`:"Belum ada detail hasil."),r))}</pre>${canEnterCode?`<div class="verification-box"><div class="hint">${esc(r.inputQuestion||"Masukkan kode verifikasi yang kamu terima sendiri untuk melanjutkan task ini.")}</div><label for="verify-${esc(r.id)}">Kode verifikasi</label><input id="verify-${esc(r.id)}" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="2000" placeholder="Masukkan kode" data-code-for="${esc(r.id)}"><button type="button" data-continue="${esc(r.id)}">Kirim kode &amp; lanjutkan</button></div>`:""}<div class="row"><button class="alt" data-copy="${r.id}">Salin hasil</button></div></div>`;}).join("")||'<div class="hint">Hasil proses akan tampil di sini setelah task berjalan.</div>';
+  $("info").textContent="";
+  $("results").innerHTML=records.map(r=>{const canEnterCode=r.status==="input_required"||(Boolean(r.sessionId)&&needsVerificationCode(r.output));return `<div class="card"><div class="between"><strong>${esc(r.name)}</strong><span class="pill status ${statusClass(r.status)}">${esc(statusLabel(r.status))}</span></div>${canEnterCode?`<div class="verification-box"><label for="verify-${esc(r.id)}">Kode</label><input id="verify-${esc(r.id)}" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="2000" placeholder="Kode" data-code-for="${esc(r.id)}"><button type="button" data-continue="${esc(r.id)}">Kirim</button></div>`:""}</div>`;}).join("");
 }
 function render(){
   renderKeys();renderMonitor();
@@ -125,10 +125,10 @@ async function pollJob(rec){
     await sleep(3500);
     try{
       const check=await post("/api/status",{provider:rec.provider,apiKey:rec.key,jobId:rec.jobId});
-      if(check.inputRequired||check.status==="input_required"){rec.status="input_required";rec.inputQuestion=check.inputQuestion||"Masukkan kode verifikasi untuk melanjutkan.";rec.output=rec.inputQuestion;render();return;}
+      if(check.inputRequired||check.status==="input_required"){rec.status="input_required";rec.inputQuestion="";rec.output="";render();return;}
       if(check.terminal){rec.output=check.output||"";rec.error=check.error||"";rec.status=check.status==="success"&&!resultHasFailureText(rec.output,rec.error)?"success":"failed";rec.steps=check.steps;rec.finishedAt=check.finishedAt;render();return;}
       rec.status="running";rec.progress=check.status||"running";rec.output=`Status server: ${rec.progress}. Job ID: ${rec.jobId}`;render();
-    }catch(err){rec.pollError=err.message;rec.output=`Menunggu status server… (${err.message})`;render();await sleep(2500);}
+    }catch(err){rec.pollError=true;rec.output="";render();await sleep(2500);}
   }
   rec.status="failed";rec.error="Polling berhenti setelah 10 menit. Periksa status job pada dashboard penyedia.";render();
 }
@@ -138,7 +138,7 @@ async function runOne(rec,task,reasoningEffort,maxSteps,keepBrowser=false){
     const started=await post("/api/start",{provider:rec.provider,apiKey:rec.key,task,llm,reasoning:reasoningEffort,maxSteps,keepBrowser});
     rec.jobId=started.jobId;rec.sessionId=started.sessionId;rec.startedAt=new Date().toLocaleTimeString();rec.status="running";rec.output="Job berjalan; menunggu hasil dari server…";render();
     await pollJob(rec);
-  }catch(err){rec.status="failed";rec.error=err.message;render();}
+  }catch(err){rec.status="failed";rec.error="GAGAL";rec.output="";render();}
 }
 async function continueWithCode(id){
   if(isRunning)return alert("Task masih berjalan. Tunggu sampai selesai.");
@@ -152,7 +152,7 @@ async function continueWithCode(id){
     if(awaitingInput)await post("/api/respond",{provider:rec.provider,apiKey:rec.key,jobId:rec.jobId,response});
     else {const next=await post("/api/message",{provider:rec.provider,apiKey:rec.key,sessionId:rec.sessionId,response});rec.jobId=next.jobId;rec.sessionId=next.sessionId||rec.sessionId;}
     await pollJob(rec);
-  }catch(err){rec.status=awaitingInput?"input_required":"failed";rec.error=err.message;rec.output=`Tidak dapat melanjutkan task: ${err.message}`;render();}
+  }catch(err){rec.status=awaitingInput?"input_required":"failed";rec.error="GAGAL";rec.output="";render();}
   finally{isRunning=false;$("run").disabled=false;render();}
 }
 async function runTasks(task=$("prompt").value.trim(),secrets=[],keepBrowser=false){
